@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Thi Trắc Nghiệm - Lịch Sử Đảng Cộng Sản Việt Nam</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter & Merriweather cho tiêu đề trang trọng -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SheetJS (XLSX) hỗ trợ đọc và xuất tệp Excel chuẩn form -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            50: '#fdf2f2',
+                            100: '#fde8e8',
+                            200: '#fbd5d5',
+                            600: '#c81e1e',
+                            700: '#9b1c1c',
+                            800: '#7f1d1d',
+                            900: '#63171b',
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn và hiệu ứng mượt mà */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .option-card {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover:not(.disabled-opt) {
+            transform: translateY(-1px);
+        }
+        @keyframes pulse-urgent {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .timer-urgent {
+            animation: pulse-urgent 1s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-crimson-800 selection:text-white">
+
+    <!-- HEADER CHÍNH -->
+    <header class="bg-gradient-to-r from-crimson-900 via-crimson-800 to-crimson-900 text-white shadow-lg sticky top-0 z-40 border-b-2 border-gold-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="confirmReturnHome()">
+                <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-gold-400 shadow-inner">
+                    <i class="fa-solid fa-star text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide leading-tight text-white">
+                        LỊCH SỬ ĐẢNG CỘNG SẢN VIỆT NAM
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-amber-200/90 font-medium">
+                        Hệ thống luyện thi trắc nghiệm • Ngân hàng 168 câu hỏi chuẩn đề cương
+                    </p>
+                </div>
+            </div>
+
+            <!-- Khu vực trạng thái nhanh trên Header khi đang thi -->
+            <div id="header-exam-controls" class="hidden flex items-center space-x-3 sm:space-x-4">
+                <div id="timer-badge" class="flex items-center space-x-2 bg-black/30 px-3 py-1.5 rounded-lg border border-white/15">
+                    <i class="fa-regular fa-clock text-gold-400"></i>
+                    <span id="timer-display" class="font-mono font-bold text-sm sm:text-base tracking-wider text-white">25:00</span>
+                </div>
+                <button onclick="openSubmitModal()" class="bg-gold-500 hover:bg-gold-400 text-crimson-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Nộp bài</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- MÀN HÌNH 1: TRANG BẮT ĐẦU (START SCREEN) -->
+        <section id="start-screen" class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <!-- Banner trang trí -->
+                <div class="bg-gradient-to-br from-crimson-800 to-crimson-950 p-6 sm:p-10 text-white relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+                        <i class="fa-solid fa-landmark-flag text-[180px]"></i>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gold-500/20 text-gold-300 border border-gold-400/30 mb-4">
+                        <i class="fa-solid fa-database mr-1.5"></i> <span id="bank-badge-text">Ngân hàng 168 câu hỏi chuẩn đề cương</span>
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold leading-snug mb-3">
+                        Đề Thi Trắc Nghiệm Tổng Hợp Lịch Sử Đảng
+                    </h2>
+                    <p class="text-crimson-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Hỗ trợ <strong class="text-gold-400">Thi thử 25 câu</strong> phân tầng từ dễ đến khó, <strong class="text-gold-400">Luyện toàn bộ 168 câu</strong> có lọc & tìm kiếm, hoặc <strong class="text-gold-400">Tải tệp câu hỏi Excel/CSV/JSON</strong> để tự biên soạn bộ đề riêng.
+                    </p>
+                </div>
+
+                <!-- Thông tin cấu trúc đề & Thống kê ngân hàng -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Thống kê phân bổ câu hỏi -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Cấu trúc phân tầng độ khó mỗi đề thi thử (25 câu)</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-center">
+                                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 mb-1">Rất dễ</span>
+                                <div class="text-xl font-extrabold text-emerald-700">4 câu</div>
+                                <div class="text-[11px] text-slate-500">Câu 1 – Câu 4</div>
+                            </div>
+                            <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-center">
+                                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-800 mb-1">Dễ</span>
+                                <div class="text-xl font-extrabold text-sky-700">9 câu</div>
+                                <div class="text-[11px] text-slate-500">Câu 5 – Câu 13</div>
+                            </div>
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-center">
+                                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 mb-1">Trung bình</span>
+                                <div class="text-xl font-extrabold text-amber-700">8 câu</div>
+                                <div class="text-[11px] text-slate-500">Câu 14 – Câu 21</div>
+                            </div>
+                            <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 text-center">
+                                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 mb-1">Khó</span>
+                                <div class="text-xl font-extrabold text-rose-700">4 câu</div>
+                                <div class="text-[11px] text-slate-500">Câu 22 – Câu 25</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bộ lọc phạm vi kiến thức (Tùy chọn thêm cho người ôn tập) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <label for="chapter-filter" class="block text-sm font-bold text-slate-700">Phạm vi kiến thức bốc đề:</label>
+                                <p class="text-xs text-slate-500">Mặc định bốc tổng hợp cả ngân hàng hoặc chọn riêng từng chương</p>
+                            </div>
+                            <select id="chapter-filter" class="bg-white border border-slate-300 text-slate-800 text-sm font-medium rounded-lg px-3.5 py-2.5 focus:ring-2 focus:ring-crimson-700 focus:border-crimson-700 outline-none">
+                                <option value="ALL">Tổng hợp toàn bộ ngân hàng hiện hành</option>
+                                <option value="CH1">Chương I: Giai đoạn trước năm 1945</option>
+                                <option value="CH2">Chương II: Giai đoạn 1945 – 1975</option>
+                                <option value="CH3">Chương III: Cách mạng XHCN & Đổi mới</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái bộ nhớ chống trùng lặp -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-slate-100/80 px-4 py-2.5 rounded-lg">
+                        <span id="seen-counter-text">
+                            <i class="fa-solid fa-clock-rotate-left text-crimson-700 mr-1.5"></i>
+                            Đã luyện: <strong>0 / 168</strong> câu hỏi trong ngân hàng
+                        </span>
+                        <button onclick="resetSeenHistory()" class="text-crimson-700 hover:text-crimson-900 font-semibold underline">
+                            Đặt lại lịch sử câu đã làm
+                        </button>
+                    </div>
+
+                    <!-- 3 Nút chọn chế độ học & luyện thi -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <button onclick="startNewExam('timed')" class="group relative flex flex-col justify-between p-5 rounded-xl bg-gradient-to-r from-crimson-800 to-crimson-700 hover:from-crimson-700 hover:to-crimson-600 text-white shadow-md hover:shadow-lg transition text-left border border-crimson-900">
+                            <div class="flex items-center justify-between w-full mb-2">
+                                <span class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-gold-300 text-lg">
+                                    <i class="fa-solid fa-stopwatch"></i>
+                                </span>
+                                <span class="text-[11px] font-bold uppercase tracking-wider bg-gold-500 text-crimson-950 px-2 py-0.5 rounded-md">25 câu • 25p</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base sm:text-lg group-hover:translate-x-0.5 transition-transform">Thi thử 25 câu</div>
+                                <p class="text-xs text-crimson-100 mt-1">Từ dễ đến khó • Có đồng hồ đếm ngược 25 phút, chấm điểm & xem lại chi tiết.</p>
+                            </div>
+                        </button>
+
+                        <button onclick="startNewExam('untimed')" class="group relative flex flex-col justify-between p-5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 shadow-sm hover:shadow-md transition text-left border-2 border-slate-200 hover:border-crimson-700">
+                            <div class="flex items-center justify-between w-full mb-2">
+                                <span class="w-10 h-10 rounded-lg bg-crimson-50 text-crimson-700 flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-shuffle"></i>
+                                </span>
+                                <span class="text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">25 câu • Tự do</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base sm:text-lg text-slate-900 group-hover:text-crimson-800 transition-colors">Đề 25 câu tự do</div>
+                                <p class="text-xs text-slate-500 mt-1">Từ dễ đến khó • Không giới hạn thời gian, dễ dàng đổi đề liên tục.</p>
+                            </div>
+                        </button>
+
+                        <button onclick="startFullPracticeMode()" class="group relative flex flex-col justify-between p-5 rounded-xl bg-gradient-to-br from-amber-50 to-white hover:from-amber-100/70 hover:to-white text-slate-900 shadow-sm hover:shadow-md transition text-left border-2 border-gold-500/70 hover:border-gold-600">
+                            <div class="flex items-center justify-between w-full mb-2">
+                                <span class="w-10 h-10 rounded-lg bg-gold-500/20 text-gold-600 flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </span>
+                                <span id="full-mode-badge" class="text-[11px] font-bold uppercase tracking-wider bg-gold-500/25 text-amber-900 px-2 py-0.5 rounded-md">168 câu</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base sm:text-lg text-slate-900 group-hover:text-crimson-800 transition-colors">Luyện toàn bộ ngân hàng</div>
+                                <p class="text-xs text-slate-600 mt-1">Ôn trọn bộ câu hỏi • Lọc độ khó, tìm kiếm, check đáp án ngay hoặc nộp tổng kết.</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- KHỐI TẢI TỆP CÂU HỎI (IMPORT / EXPORT / KHÔI PHỤC) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fa-solid fa-file-arrow-up text-crimson-700"></i>
+                                    <h3 class="text-sm font-bold text-slate-800">Nạp / Quản lý tệp câu hỏi (Excel .xlsx/.xls, .csv, .json)</h3>
+                                </div>
+                                <p id="custom-bank-status" class="text-xs text-slate-500">
+                                    Đang sử dụng <strong>168 câu hỏi mặc định</strong> từ đề cương. Bạn có thể tải tệp câu hỏi riêng hoặc tải file Excel mẫu để chỉnh sửa.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <input type="file" id="question-file-input" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="handleQuestionFileUpload(event)">
+                                <button onclick="triggerQuestionFileUpload()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-crimson-800 hover:bg-crimson-700 text-white shadow-sm transition flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>Tải tệp câu hỏi</span>
+                                </button>
+                                <button onclick="downloadSampleExcel()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                                    <span>Tải file Excel mẫu (.xlsx)</span>
+                                </button>
+                                <button id="btn-restore-default" onclick="restoreDefaultBank()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Khôi phục 168 câu mặc định</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2: GIAO DIỆN LÀM BÀI THI 25 CÂU (QUIZ SCREEN) -->
+                        </h3>
+
+                        <!-- Danh sách 4 đáp án A, B, C, D -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- Render động bằng JS -->
+                        </div>
+
+                        <!-- Thanh điều hướng Trước / Sau -->
+                        <div class="flex items-center justify-between pt-6 mt-7 border-t border-slate-100">
+                            <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center space-x-2">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>Câu trước</span>
+                            </button>
+
+                            <button id="btn-flag" onclick="toggleFlagQuestion()" class="px-3.5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition flex items-center space-x-1.5">
+                                <i class="fa-regular fa-flag"></i>
+                                <span id="flag-text">Đánh dấu xem lại</span>
+                            </button>
+
+                            <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-crimson-800 hover:bg-crimson-700 text-white shadow-sm transition flex items-center space-x-2">
+                                <span>Câu tiếp</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thanh tiến độ trực quan -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+                        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                            <span>Tiến độ hoàn thành bài thi</span>
+                            <span id="progress-text">0 / 25 câu (0%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div id="progress-bar" class="bg-gradient-to-r from-crimson-700 to-gold-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: BẢNG ĐIỀU HƯỚNG 25 CÂU HỎI (4 cột trên desktop) -->
+                <aside class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sticky top-20">
+                    <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+                        <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-table-cells text-crimson-700 mr-2"></i>
+                            Bảng câu hỏi (25 câu)
+                        </h4>
+                        <span id="answered-count-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
+                            0/25
+                        </span>
+                    </div>
+
+                    <!-- Chú thích màu sắc -->
+                    <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 mb-4">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded bg-crimson-800 inline-block"></span>
+                            <span>Đã chọn đáp án</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                            <span>Chưa làm</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded ring-2 ring-gold-500 bg-white inline-block"></span>
+                            <span>Đang xem</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
+                            <span>Đánh dấu xem lại</span>
+                        </div>
+                    </div>
+
+                    <!-- Lưới 25 nút nhảy câu -->
+                    <div id="question-grid" class="grid grid-cols-5 gap-2 mb-5">
+                        <!-- Render động 25 ô -->
+                    </div>
+
+                    <!-- Chú giải phân tầng độ khó trong đề -->
+                    <div class="bg-slate-50 rounded-xl p-3 text-[11px] text-slate-600 space-y-1 border border-slate-200/70 mb-4">
+                        <div class="font-bold text-slate-700 mb-1">Thứ tự độ khó trong đề:</div>
+                        <div class="flex justify-between"><span>• Câu 1 – 4:</span><span class="font-semibold text-emerald-700">Rất dễ</span></div>
+                        <div class="flex justify-between"><span>• Câu 5 – 13:</span><span class="font-semibold text-sky-700">Dễ</span></div>
+                        <div class="flex justify-between"><span>• Câu 14 – 21:</span><span class="font-semibold text-amber-700">Trung bình</span></div>
+                        <div class="flex justify-between"><span>• Câu 22 – 25:</span><span class="font-semibold text-rose-700">Khó</span></div>
+                    </div>
+
+                    <button onclick="openSubmitModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-crimson-800 to-crimson-700 hover:from-crimson-700 hover:to-crimson-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Nộp bài & Chấm điểm</span>
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2B: CHẾ ĐỘ LUYỆN TOÀN BỘ NGÂN HÀNG (FULL PRACTICE SCREEN) -->
+        <section id="full-practice-screen" class="hidden space-y-5">
+            <!-- Thanh điều khiển & lọc của chế độ luyện toàn bộ -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-gold-500/20 text-amber-900 font-bold text-xs border border-gold-400/50">
+                                CHẾ ĐỘ LUYỆN TOÀN BỘ
+                            </span>
+                            <h2 id="full-practice-title" class="font-serif font-bold text-lg sm:text-xl text-slate-900">
+                                Ôn Tập Toàn Bộ 168 Câu Hỏi
+                            </h2>
+                        </div>
+                        <p id="full-practice-stats" class="text-xs text-slate-500 mt-1">
+                            Đã trả lời: 0 câu • Đúng: 0 • Sai: 0
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="inline-flex items-center space-x-2 bg-slate-100 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer select-none">
+                            <input type="checkbox" id="instant-check-toggle" checked onchange="renderFullPracticeList()" class="rounded text-crimson-800 focus:ring-crimson-700 w-4 h-4">
+                            <span>Kiểm tra đáp án ngay</span>
+                        </label>
+                        <button onclick="openFullSubmitModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-crimson-800 hover:bg-crimson-700 text-white shadow transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-square-poll-vertical"></i>
+                            <span>Nộp bài tổng kết</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tìm kiếm, lọc độ khó & nhảy nhanh đến số câu -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                    <div class="md:col-span-5 relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                        <input type="text" id="full-search-input" oninput="applyFullPracticeFilters()" placeholder="Tìm từ khóa câu hỏi hoặc đáp án..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-crimson-700 focus:border-crimson-700 outline-none">
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <select id="full-difficulty-filter" onchange="applyFullPracticeFilters()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-crimson-700 focus:border-crimson-700 outline-none">
+                            <option value="ALL">Mức độ: Tất cả</option>
+                            <option value="Rất dễ">Mức độ: Rất dễ</option>
+                            <option value="Dễ">Mức độ: Dễ</option>
+                            <option value="Trung bình">Mức độ: Trung bình</option>
+                            <option value="Khó">Mức độ: Khó</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-3 flex items-center space-x-2">
+                        <input type="number" id="jump-question-input" min="1" placeholder="Số câu..." onkeydown="if(event.key==='Enter') jumpToFullQuestion()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-crimson-700 outline-none">
+                        <button onclick="jumpToFullQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                            Nhảy tới
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách câu hỏi luyện tập -->
+            <div id="full-practice-list" class="space-y-4">
+                <!-- Render động bằng JS -->
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: KẾT QUẢ & XEM LẠI CHI TIẾT (RESULT SCREEN) -->
+        <section id="result-screen" class="hidden space-y-6">
+            <!-- Card Tổng kết điểm số -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-crimson-900 via-crimson-800 to-crimson-900 p-6 sm:p-8 text-white">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="text-center md:text-left">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-gold-500/20 text-gold-300 border border-gold-400/40 mb-2">
+                                HOÀN THÀNH BÀI THI
+                            </span>
+                            <h2 id="result-title" class="font-serif text-2xl sm:text-3xl font-bold mb-1">
+                                Kết Quả Đánh Giá Kiến Thức
+                            </h2>
+                            <p id="result-subtitle" class="text-crimson-100 text-sm">
+                                Thời gian hoàn thành: 00:00 • Đề số #1
+                            </p>
+                        </div>
+
+                        <!-- Vòng tròn điểm số thang 10 -->
+                        <div class="flex items-center space-x-5 bg-black/25 px-6 py-4 rounded-2xl border border-white/15">
+                            <div class="text-center">
+                                <div class="text-xs uppercase tracking-wider text-amber-200 font-semibold">Điểm hệ 10</div>
+                                <div id="score-ten" class="text-4xl sm:text-5xl font-black text-gold-400 tracking-tight">8.4</div>
+                            </div>
+                            <div class="h-12 w-px bg-white/20"></div>
+                            <div class="space-y-1 text-sm">
+                                <div class="flex items-center space-x-2 text-emerald-300 font-semibold">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span id="correct-count-text">Đúng: 21/25 câu</span>
+                                </div>
+                                <div class="flex items-center space-x-2 text-rose-300 font-semibold">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                    <span id="wrong-count-text">Sai / Bỏ trống: 4 câu</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phân tích kết quả theo 4 mức độ khó -->
+                <div class="p-6 sm:p-8">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                        Phân tích tỷ lệ chính xác theo từng mức độ khó
+                    </h3>
+                    <div id="difficulty-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <!-- Render động thống kê 4 mức độ -->
+                    </div>
+
+                    <!-- Các nút hành động sau khi nộp bài -->
+                    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-3 pt-4 border-t border-slate-100">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="filterReview('all')" id="filter-btn-all" class="review-filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-crimson-800 text-white transition">
+                                Tất cả (25)
+                            </button>
+                            <button onclick="filterReview('wrong')" id="filter-btn-wrong" class="review-filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                                Chỉ xem câu sai / chưa làm
+                            </button>
+                            <button onclick="filterReview('correct')" id="filter-btn-correct" class="review-filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                                Câu làm đúng
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="returnToHome()" class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                Về trang chủ
+                            </button>
+                            <button onclick="startNewExam(currentMode)" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-crimson-800 to-crimson-700 hover:from-crimson-700 hover:to-crimson-600 text-white shadow-md transition flex items-center space-x-2">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Tạo đề mới (25 câu khác)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách xem lại chi tiết 25 câu hỏi -->
+            <div id="review-list" class="space-y-4">
+                <!-- Render động chi tiết từng câu -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <p class="font-semibold text-slate-700">Hệ thống ôn luyện trắc nghiệm Lịch sử Đảng Cộng sản Việt Nam</p>
+            <p class="mt-1">Dữ liệu chuẩn hóa 168 câu hỏi từ Đề cương ôn tập (Chương I, Chương II, Chương III).</p>
+        </div>
+    </footer>
+
+    <!-- MODAL XÁC NHẬN TÙY CHỈNH (KHÔNG DÙNG ALERT/CONFIRM TRÌNH DUYỆT) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+            <div class="flex items-center space-x-3 mb-3">
+                <div id="modal-icon-box" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">
+                Bạn có chắc chắn muốn thực hiện thao tác này?
+            </p>
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Hủy bỏ
+                </button>
+                <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-crimson-800 hover:bg-crimson-700 text-white shadow transition">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST THÔNG BÁO NHANH -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl flex items-center space-x-2.5 border border-slate-700">
+            <i class="fa-solid fa-circle-info text-gold-400"></i>
+            <span id="toast-message">Thông báo</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NGÂN HÀNG ĐẦY ĐỦ 168 CÂU HỎI LỊCH SỬ ĐẢNG CỘNG SẢN VIỆT NAM
+         * Phân loại theo 3 Chương và 4 cấp độ khó: 'Rất dễ', 'Dễ', 'Trung bình', 'Khó'
+         * Mỗi câu gồm: id, chapter, difficulty, q (câu hỏi), correct (đáp án đúng), distractors (3 phương án nhiễu chất lượng cao)
+         */
+        const DEFAULT_QUESTION_BANK = [
+            // ================= CHƯƠNG I: TRƯỚC NĂM 1945 (68 CÂU) =================
+            // --- Phần 1: Trước năm 1935 (39 câu) ---
+            { id: 1, chapter: "CH1", difficulty: "Rất dễ", q: "Nguyễn Ái Quốc gia nhập Đảng Xã hội Pháp vào năm nào?", correct: "Năm 1919", distractors: ["Năm 1917", "Năm 1920", "Năm 1921"] },
+            { id: 2, chapter: "CH1", difficulty: "Rất dễ", q: "Cuộc khởi nghĩa Hương Khê (1885–1896) do ai lãnh đạo?", correct: "Phan Đình Phùng", distractors: ["Hoàng Hoa Thám", "Nguyễn Thiện Thuật", "Đinh Công Tráng"] },
+            { id: 3, chapter: "CH1", difficulty: "Dễ", q: "Câu nói nổi tiếng \"Bất bạo động, bạo động tắc tử\" là của nhà yêu nước nào?", correct: "Phan Châu Trinh", distractors: ["Phan Bội Châu", "Lương Văn Can", "Nguyễn Thái Học"] },
+            { id: 4, chapter: "CH1", difficulty: "Dễ", q: "Tổ chức Cộng sản nào ra đời đầu tiên ở Việt Nam (tháng 6/1929)?", correct: "Đông Dương Cộng sản Đảng", distractors: ["An Nam Cộng sản Đảng", "Đông Dương Cộng sản Liên đoàn", "Hội Việt Nam Cách mạng Thanh niên"] },
+            { id: 5, chapter: "CH1", difficulty: "Dễ", q: "Trong cuộc khai thác thuộc địa lần thứ hai (1919–1929), loại hình đồn điền nào của tư bản Pháp phát triển mạnh nhất?", correct: "Đồn điền cao su", distractors: ["Đồn điền cà phê", "Đồn điền chè", "Đồn điền lúa gạo"] },
+            { id: 6, chapter: "CH1", difficulty: "Trung bình", q: "Liên bang Đông Dương được thực dân Pháp thành lập vào năm nào?", correct: "Năm 1887", distractors: ["Năm 1884", "Năm 1897", "Năm 1858"] },
+            { id: 7, chapter: "CH1", difficulty: "Rất dễ", q: "\"Dùng người Việt trị người Việt\" là chính sách cai trị thâm độc của thế lực nào ở nước ta?", correct: "Thực dân Pháp", distractors: ["Phát xít Nhật", "Quân phiệt Tưởng Giới Thạch", "Đế quốc Anh"] },
+            { id: 8, chapter: "CH1", difficulty: "Trung bình", q: "Các cuộc khởi nghĩa tiêu biểu trong phong trào Cần Vương: Bãi Sậy, Ba Đình và Hương Khê lần lượt diễn ra tại các tỉnh nào?", correct: "Hưng Yên, Thanh Hóa, Hà Tĩnh", distractors: ["Bắc Giang, Nghệ An, Quảng Bình", "Hải Dương, Ninh Bình, Nghệ An", "Nam Định, Thanh Hóa, Quảng Trị"] },
+            { id: 9, chapter: "CH1", difficulty: "Rất dễ", q: "Nguyễn Ái Quốc đọc bản \"Sơ thảo lần thứ nhất những luận cương về vấn đề dân tộc và vấn đề thuộc địa\" của V.I. Lênin vào năm nào?", correct: "Năm 1920", distractors: ["Năm 1919", "Năm 1921", "Năm 1923"] },
+            { id: 10, chapter: "CH1", difficulty: "Rất dễ", q: "Tờ báo nào do Nguyễn Ái Quốc sáng lập (21/6/1925) đánh dấu sự ra đời của Báo chí Cách mạng Việt Nam?", correct: "Báo Thanh niên", distractors: ["Báo Người cùng khổ (Le Paria)", "Báo Nhân đạo (L'Humanité)", "Báo Búa liềm"] },
+            { id: 11, chapter: "CH1", difficulty: "Khó", q: "Phong trào đấu tranh nào được đánh giá là đánh dấu \"Một thời kỳ mới, một thời kỳ đấu tranh kịch liệt đã đến\" trong cao trào 1930?", correct: "Phong trào đấu tranh của công nhân khu công nghiệp Vinh - Bến Thủy (1930)", distractors: ["Cuộc bãi công của công nhân xưởng Ba Son (8/1925)", "Cuộc biểu tình của nông dân huyện Hưng Nguyên (12/9/1930)", "Cuộc đấu tranh của công nhân đồn điền cao su Phú Riềng (2/1930)"] },
+            { id: 12, chapter: "CH1", difficulty: "Dễ", q: "Tổ chức nào được Nguyễn Ái Quốc cùng các nhà yêu nước thuộc địa khác thành lập tại Pháp năm 1921?", correct: "Hội Liên hiệp các dân tộc thuộc địa", distractors: ["Hội Việt Nam Cách mạng Thanh niên", "Hội Liên hiệp các dân tộc bị áp bức ở Á Đông", "Tâm tâm xã"] },
+            { id: 13, chapter: "CH1", difficulty: "Trung bình", q: "Chi bộ Cộng sản đầu tiên ở Việt Nam được thành lập vào thời gian nào và tại địa điểm nào?", correct: "Tháng 3/1929 tại số nhà 5D phố Hàm Long (Hà Nội)", distractors: ["Tháng 6/1929 tại số nhà 312 phố Khâm Thiên (Hà Nội)", "Tháng 2/1930 tại Cửu Long (Hương Cảng, Trung Quốc)", "Tháng 11/1929 tại Sài Gòn (Gia Định)"] },
+            { id: 14, chapter: "CH1", difficulty: "Trung bình", q: "Tổ chức Việt Nam Quốc dân Đảng được thành lập vào ngày tháng năm nào?", correct: "25/12/1927", distractors: ["14/7/1925", "17/6/1929", "09/2/1930"] },
+            { id: 15, chapter: "CH1", difficulty: "Dễ", q: "Hiệp ước Pa-tơ-nốt (Patenôtre) đánh dấu sự đầu hàng hoàn toàn của triều đình phong kiến nhà Nguyễn trước thực dân Pháp được ký vào năm nào?", correct: "Năm 1884", distractors: ["Năm 1883", "Năm 1862", "Năm 1874"] },
+            { id: 16, chapter: "CH1", difficulty: "Dễ", q: "Phong trào Cần Vương chống thực dân Pháp diễn ra trong khoảng thời gian nào?", correct: "Từ năm 1885 đến năm 1896", distractors: ["Từ năm 1884 đến năm 1913", "Từ năm 1858 đến năm 1884", "Từ năm 1897 đến năm 1914"] },
+            { id: 17, chapter: "CH1", difficulty: "Dễ", q: "Quốc tế Cộng sản (Quốc tế thứ III) do V.I. Lênin sáng lập ra đời vào năm nào?", correct: "Năm 1919", distractors: ["Năm 1917", "Năm 1920", "Năm 1924"] },
+            { id: 18, chapter: "CH1", difficulty: "Dễ", q: "Nguyễn Ái Quốc khẳng định: \"Muốn cứu nước và giải phóng dân tộc không có con đường nào khác con đường cách mạng vô sản\" vào thời gian nào?", correct: "Tháng 7/1920", distractors: ["Tháng 6/1919", "Tháng 12/1920", "Tháng 6/1925"] },
+            { id: 19, chapter: "CH1", difficulty: "Dễ", q: "Vai trò lịch sử quan trọng nhất của Hội Việt Nam Cách mạng Thanh niên đối với sự ra đời của Đảng Cộng sản Việt Nam là gì?", correct: "Chuẩn bị về chính trị, tư tưởng và tổ chức cho việc thành lập Đảng", distractors: ["Trực tiếp lãnh đạo Tổng khởi nghĩa giành chính quyền trên cả nước", "Thống nhất ba tổ chức cộng sản thành một đảng duy nhất", "Xây dựng lực lượng vũ trang cách mạng chính quy đầu tiên"] },
+            { id: 20, chapter: "CH1", difficulty: "Dễ", q: "Văn kiện đầu tiên của cách mạng Việt Nam đề cập đến mục tiêu, nhiệm vụ và phương pháp cách mạng giải phóng dân tộc là tác phẩm nào?", correct: "Đường Kách Mệnh (1927)", distractors: ["Bản án chế độ thực dân Pháp (1925)", "Chính cương vắn tắt của Đảng (2/1930)", "Luận cương chính trị (10/1930)"] },
+            { id: 21, chapter: "CH1", difficulty: "Trung bình", q: "Việc Nguyễn Ái Quốc từ Thái Lan sang Hương Cảng (Trung Quốc) triệu tập Hội nghị hợp nhất thành lập Đảng đầu năm 1930 xuất phát từ đâu?", correct: "Sự chủ động của Nguyễn Ái Quốc trước yêu cầu bức thiết của cách mạng Việt Nam", distractors: ["Chỉ thị trực tiếp bằng văn bản từ Ban Chấp hành Quốc tế Cộng sản", "Yêu cầu của Đảng Cộng sản Trung Quốc và Đảng Cộng sản Pháp", "Đề nghị của tổ chức Đông Dương Cộng sản Liên đoàn"] },
+            { id: 22, chapter: "CH1", difficulty: "Rất dễ", q: "Ý nghĩa lịch sử lớn nhất của sự ra đời Đảng Cộng sản Việt Nam (đầu năm 1930) là gì?", correct: "Chấm dứt sự khủng hoảng sâu sắc về đường lối cứu nước và giai cấp lãnh đạo", distractors: ["Đánh dấu sự sụp đổ hoàn toàn của chế độ phong kiến tay sai ở Việt Nam", "Đưa nước ta bước ngay vào thời kỳ quá độ lên chủ nghĩa xã hội", "Buộc thực dân Pháp phải trao trả độc lập cho nhân dân Đông Dương"] },
+            { id: 23, chapter: "CH1", difficulty: "Rất dễ", q: "Tính chất của xã hội Việt Nam dưới thời kỳ bị thực dân Pháp thống trị là gì?", correct: "Xã hội thuộc địa nửa phong kiến", distractors: ["Xã hội phong kiến độc lập", "Xã hội tư bản chủ nghĩa phát triển", "Xã hội dân chủ nhân dân"] },
+            { id: 24, chapter: "CH1", difficulty: "Trung bình", q: "Hội nghị thành lập Đảng Cộng sản Việt Nam (đầu năm 1930) đã thông qua mấy văn kiện cơ bản?", correct: "4 văn kiện (Chính cương vắn tắt, Sách lược vắn tắt, Chương trình tóm tắt, Điều lệ vắn tắt)", distractors: ["2 văn kiện (Luận cương chính trị và Điều lệ Đảng)", "3 văn kiện (Tuyên ngôn của Đảng, Chính cương và Sách lược)", "5 văn kiện (Chính cương, Sách lược, Luận cương, Điều lệ, Nghị quyết)"] },
+            { id: 25, chapter: "CH1", difficulty: "Rất dễ", q: "Hội Việt Nam Cách mạng Thanh niên được Nguyễn Ái Quốc thành lập tại Quảng Châu (Trung Quốc) vào năm nào?", correct: "Năm 1925", distractors: ["Năm 1924", "Năm 1927", "Năm 1929"] },
+            { id: 26, chapter: "CH1", difficulty: "Rất dễ", q: "Tờ báo nào là cơ quan ngôn luận của tổ chức Hội Việt Nam Cách mạng Thanh niên?", correct: "Báo Thanh niên", distractors: ["Báo Le Paria (Người cùng khổ)", "Báo Đỏ", "Báo Cờ giải phóng"] },
+            { id: 27, chapter: "CH1", difficulty: "Trung bình", q: "Chính quyền Xô Viết - Nghệ Tĩnh trong cao trào cách mạng 1930–1931 tồn tại trong khoảng thời gian bao lâu?", correct: "Từ 4 đến 5 tháng", distractors: ["Khoảng 1 tháng", "Gần 1 năm", "Hơn 2 năm"] },
+            { id: 28, chapter: "CH1", difficulty: "Dễ", q: "Đại hội nào của Đảng đánh dấu sự khôi phục hoàn toàn hệ thống tổ chức của Đảng từ Trung ương đến địa phương sau giai đoạn bị khủng bố trắng?", correct: "Đại hội đại biểu lần thứ I (3/1935) tại Ma Cao", distractors: ["Hội nghị Trung ương lần thứ nhất (10/1930)", "Đại hội đại biểu lần thứ II (2/1951)", "Hội nghị Trung ương lần thứ 6 (11/1939)"] },
+            { id: 29, chapter: "CH1", difficulty: "Dễ", q: "Trong Chánh cương vắn tắt và Sách lược vắn tắt (2/1930), Hồ Chí Minh xác định phương hướng chiến lược của cách mạng Việt Nam là gì?", correct: "Làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản", distractors: ["Tiến hành ngay cách mạng xã hội chủ nghĩa bỏ qua giai đoạn dân tộc dân chủ", "Đánh đổ phong kiến trước, sau đó mới đánh đuổi đế quốc Pháp", "Xây dựng nhà nước quân chủ lập hiến tiến bộ dưới sự bảo trợ quốc tế"] },
+            { id: 30, chapter: "CH1", difficulty: "Dễ", q: "Đại hội đại biểu lần thứ I của Đảng Cộng sản Đông Dương (tháng 3/1935) được tổ chức tại đâu?", correct: "Ma Cao (Trung Quốc)", distractors: ["Hương Cảng (Trung Quốc)", "Quảng Châu (Trung Quốc)", "Pác Bó (Cao Bằng)"] },
+            { id: 31, chapter: "CH1", difficulty: "Trung bình", q: "Lần đầu tiên giai cấp công nhân và nhân dân lao động Việt Nam tổ chức kỷ niệm Ngày Quốc tế Lao động là vào thời gian nào?", correct: "Ngày 1/5/1930", distractors: ["Ngày 1/5/1925", "Ngày 1/5/1936", "Ngày 1/5/1938"] },
+            { id: 32, chapter: "CH1", difficulty: "Khó", q: "Ai là tác giả của tác phẩm \"Sơ thảo lược sử phong trào cộng sản ở Đông Dương\" viết năm 1933 dưới bút danh Hồng Thế Công?", correct: "Hà Huy Tập", distractors: ["Trần Phú", "Lê Hồng Phong", "Nguyễn Văn Cừ"] },
+            { id: 33, chapter: "CH1", difficulty: "Trung bình", q: "Quốc tế Cộng sản họp Đại hội lần thứ VII (đề ra chủ trương thành lập Mặt trận Nhân dân chống phát xít) vào năm nào?", correct: "Năm 1935", distractors: ["Năm 1928", "Năm 1936", "Năm 1939"] },
+            { id: 34, chapter: "CH1", difficulty: "Dễ", q: "Đại hội đại biểu lần thứ I của Đảng (3/1935) đã bầu ai làm Tổng Bí thư của Đảng?", correct: "Lê Hồng Phong", distractors: ["Trần Phú", "Hà Huy Tập", "Nguyễn Văn Cừ"] },
+            { id: 35, chapter: "CH1", difficulty: "Trung bình", q: "Văn kiện nào nêu rõ quan điểm: \"Võ trang bạo động để giành chính quyền phải là một nghệ thuật, phải theo khuôn phép của nhà binh\"?", correct: "Luận cương chính trị tháng 10/1930 (Trần Phú)", distractors: ["Chính cương vắn tắt tháng 2/1930 (Nguyễn Ái Quốc)", "Đường Kách Mệnh năm 1927", "Chỉ thị Nhật - Pháp bắn nhau và hành động của chúng ta (3/1945)"] },
+            { id: 36, chapter: "CH1", difficulty: "Dễ", q: "\"Con đường của thanh niên chỉ có thể là con đường cách mạng, không thể có con đường nào khác\" là câu nói bất hủ của ai và vào năm nào?", correct: "Lý Tự Trọng (năm 1931)", distractors: ["Nguyễn Văn Trỗi (năm 1964)", "Võ Thị Sáu (năm 1952)", "Trần Phú (năm 1931)"] },
+            { id: 37, chapter: "CH1", difficulty: "Rất dễ", q: "Luận cương chính trị của Đảng Cộng sản Đông Dương do đồng chí Trần Phú soạn thảo ra đời vào thời gian nào?", correct: "Tháng 10/1930", distractors: ["Tháng 2/1930", "Tháng 5/1931", "Tháng 3/1935"] },
+            { id: 38, chapter: "CH1", difficulty: "Dễ", q: "Luận điểm \"Vấn đề thổ địa cách mạng là cái cốt của cách mạng tư sản dân quyền\" nằm trong văn kiện nào của Đảng?", correct: "Luận cương chính trị tháng 10/1930", distractors: ["Sách lược vắn tắt tháng 2/1930", "Nghị quyết Trung ương 8 tháng 5/1941", "Cương lĩnh ruộng đất tháng 11/1953"] },
+            { id: 39, chapter: "CH1", difficulty: "Trung bình", q: "Lực lượng vũ trang cách mạng sơ khai được thành lập ở Nghệ An - Hà Tĩnh trong cao trào cách mạng 1930–1931 có tên gọi là gì?", correct: "Đội \"Tự vệ đỏ\"", distractors: ["Đội du kích Bắc Sơn", "Cứu quốc quân", "Việt Nam Tuyên truyền Giải phóng quân"] },
+
+            // --- Phần 2: Thời kỳ 1936 - 1939 (8 câu) ---
+            { id: 40, chapter: "CH1", difficulty: "Dễ", q: "Từ tháng 3/1938, tên gọi của Mặt trận thống nhất ở Đông Dương được đổi thành gì?", correct: "Mặt trận Dân chủ Đông Dương", distractors: ["Mặt trận Nhân dân phản đế Đông Dương", "Mặt trận Việt Nam Độc lập Đồng minh", "Mặt trận Dân tộc Thống nhất phản đế Đông Dương"] },
+            { id: 41, chapter: "CH1", difficulty: "Dễ", q: "Trong thời kỳ nào Đảng ta đề ra khẩu hiệu \"Ủng hộ Chính phủ Mặt trận Nhân dân Pháp\" để chống phản động thuộc địa?", correct: "Thời kỳ 1936 – 1939", distractors: ["Thời kỳ 1930 – 1931", "Thời kỳ 1939 – 1945", "Thời kỳ 1945 – 1946"] },
+            { id: 42, chapter: "CH1", difficulty: "Trung bình", q: "Mùa hè năm 1936, Ban Chấp hành Trung ương Đảng chủ trương thành lập mặt trận nào ở Đông Dương?", correct: "Mặt trận Nhân dân phản đế Đông Dương", distractors: ["Mặt trận Dân chủ Đông Dương", "Mặt trận Việt Minh", "Mặt trận Liên Việt"] },
+            { id: 43, chapter: "CH1", difficulty: "Dễ", q: "Trong cao trào dân chủ 1936–1939, Đảng xác định kẻ thù trực tiếp, trước mắt cần tập trung đấu tranh đánh đổ là ai?", correct: "Bọn phản động thuộc địa và bè lũ tay sai", distractors: ["Đế quốc Pháp và giai cấp địa chủ phong kiến nói chung", "Phát xít Nhật và thực dân Pháp", "Đế quốc Mỹ và chính quyền tay sai"] },
+            { id: 44, chapter: "CH1", difficulty: "Khó", q: "Tháng 10/1938, Nguyễn Ái Quốc rời quốc gia nào để trở về Trung Quốc, chuẩn bị điều kiện về nước trực tiếp lãnh đạo cách mạng?", correct: "Liên Xô", distractors: ["Pháp", "Thái Lan", "Anh"] },
+            { id: 45, chapter: "CH1", difficulty: "Dễ", q: "Vị Tổng Bí thư nào của Đảng là tác giả cuốn sách nổi tiếng \"Tự chỉ trích\" xuất bản năm 1939?", correct: "Nguyễn Văn Cừ", distractors: ["Hà Huy Tập", "Trường Chinh", "Lê Hồng Phong"] },
+            { id: 46, chapter: "CH1", difficulty: "Khó", q: "Văn kiện \"Chung quanh vấn đề chiến sách mới\" của Ban Chấp hành Trung ương Đảng được công bố vào thời gian nào?", correct: "Tháng 10/1936", distractors: ["Tháng 7/1936", "Tháng 3/1938", "Tháng 11/1939"] },
+            { id: 47, chapter: "CH1", difficulty: "Dễ", q: "Giai cấp công nhân Việt Nam hình thành và ra đời gắn liền với sự kiện kinh tế nào?", correct: "Cuộc khai thác thuộc địa lần thứ nhất của thực dân Pháp (1897–1914)", distractors: ["Cuộc khai thác thuộc địa lần thứ hai của thực dân Pháp (1919–1929)", "Sự xâm lược của phát xít Nhật vào Đông Dương (1940)", "Kế hoạch 5 năm lần thứ nhất ở miền Bắc (1961–1965)"] },
+
+            // --- Phần 3: Thời kỳ 1939 - 1945 (21 câu) ---
+            { id: 48, chapter: "CH1", difficulty: "Dễ", q: "Đảng Cộng sản Đông Dương phát động cao trào \"Kháng Nhật cứu nước\" mạnh mẽ trên toàn quốc vào thời gian nào?", correct: "Tháng 3/1945", distractors: ["Tháng 9/1940", "Tháng 5/1941", "Tháng 8/1945"] },
+            { id: 49, chapter: "CH1", difficulty: "Dễ", q: "Lá cờ đỏ sao vàng lần đầu tiên xuất hiện trong cuộc khởi nghĩa nào ở nước ta?", correct: "Khởi nghĩa Nam Kỳ (11/1940)", distractors: ["Khởi nghĩa Bắc Sơn (9/1940)", "Binh biến Đô Lương (1/1941)", "Khởi nghĩa Ba Tơ (3/1945)"] },
+            { id: 50, chapter: "CH1", difficulty: "Dễ", q: "Vì sao Hội nghị Ban Chấp hành Trung ương lần thứ 8 (tháng 5/1941) có tầm quan trọng đặc biệt quyết định thắng lợi của Cách mạng Tháng Tám?", correct: "Hoàn chỉnh chuyển hướng chỉ đạo chiến lược, giương cao ngọn cờ giải phóng dân tộc lên hàng đầu", distractors: ["Quyết định phát động Tổng khởi nghĩa ngay trong năm 1941 trên toàn Đông Dương", "Thành lập Mặt trận Dân chủ Đông Dương để đòi quyền tự do dân sinh", "Tuyên bố thành lập nước Việt Nam Dân chủ Cộng hòa"] },
+            { id: 51, chapter: "CH1", difficulty: "Trung bình", q: "Khi vào xâm lược Việt Nam (1940–1945), phát xít Nhật đã thực hiện chính sách thâm độc gì về mặt văn hóa - tư tưởng?", correct: "Tuyên truyền thuyết \"Đại Đông Á\", khôi phục hủ tục lạc hậu, khuyến khích mê tín dị đoan", distractors: ["Mở rộng hệ thống giáo dục miễn phí bằng tiếng Việt cho toàn dân", "Xóa bỏ hoàn toàn chữ Quốc ngữ để bắt buộc dùng chữ Nhật", "Cấm đoán mọi hoạt động tôn giáo và lễ hội truyền thống"] },
+            { id: 52, chapter: "CH1", difficulty: "Dễ", q: "Ai là tác giả của tập diễn ca \"Lịch sử nước ta\" (1942) với câu kết nổi tiếng \"1945 Việt Nam độc lập\"?", correct: "Chủ tịch Hồ Chí Minh", distractors: ["Đồng chí Trường Chinh", "Nhà thơ Tố Hữu", "Đại tướng Võ Nguyên Giáp"] },
+            { id: 53, chapter: "CH1", difficulty: "Rất dễ", q: "Chủ tịch Hồ Chí Minh đã soạn thảo bản \"Tuyên ngôn Độc lập\" tại địa chỉ nào ở Hà Nội?", correct: "Số nhà 48 phố Hàng Ngang (Hà Nội)", distractors: ["Số nhà 5D phố Hàm Long (Hà Nội)", "Số nhà 90 phố Thợ Nhuộm (Hà Nội)", "Phủ Chủ tịch (Ba Đình, Hà Nội)"] },
+            { id: 54, chapter: "CH1", difficulty: "Dễ", q: "Chủ tịch Hồ Chí Minh đọc bản \"Tuyên ngôn Độc lập\" tại Quảng trường Ba Đình vào thời điểm chính xác nào?", correct: "14 giờ ngày 2/9/1945", distractors: ["8 giờ sáng ngày 2/9/1945", "19 giờ tối ngày 19/8/1945", "14 giờ ngày 19/8/1945"] },
+            { id: 55, chapter: "CH1", difficulty: "Rất dễ", q: "Bài hát \"Tiến quân ca\" (Quốc ca Việt Nam) do nhạc sĩ nào sáng tác và vào năm nào?", correct: "Văn Cao sáng tác năm 1944", distractors: ["Đỗ Nhuận sáng tác năm 1945", "Lưu Hữu Phước sáng tác năm 1941", "Phạm Tuyên sáng tác năm 1946"] },
+            { id: 56, chapter: "CH1", difficulty: "Dễ", q: "Mặt trận Việt Nam Độc lập Đồng minh (Việt Minh) được thành lập tại tỉnh nào vào tháng 5/1941?", correct: "Cao Bằng", distractors: ["Tuyên Quang", "Thái Nguyên", "Lạng Sơn"] },
+            { id: 57, chapter: "CH1", difficulty: "Trung bình", q: "Chỉ thị \"Nhật - Pháp bắn nhau và hành động của chúng ta\" ra đời tại tỉnh nào và vào ngày tháng năm nào?", correct: "Bắc Ninh (ngày 12/3/1945)", distractors: ["Cao Bằng (ngày 9/3/1945)", "Tuyên Quang (ngày 16/8/1945)", "Hà Nội (ngày 19/8/1945)"] },
+            { id: 58, chapter: "CH1", difficulty: "Trung bình", q: "Tổ chức Hội Văn hóa cứu quốc Việt Nam được thành lập vào năm nào?", correct: "Năm 1943", distractors: ["Năm 1941", "Năm 1944", "Năm 1945"] },
+            { id: 59, chapter: "CH1", difficulty: "Dễ", q: "Cuộc khởi nghĩa Bắc Sơn (27/9/1940) diễn ra tại địa bàn tỉnh nào?", correct: "Lạng Sơn", distractors: ["Cao Bằng", "Bắc Kạn", "Thái Nguyên"] },
+            { id: 60, chapter: "CH1", difficulty: "Trung bình", q: "Câu nói nổi tiếng của Chủ tịch Hồ Chí Minh: \"Thà chết tự do còn hơn sống nô lệ\" được trích từ văn kiện nào?", correct: "\"Thư gửi đồng bào Nam Bộ\" (năm 1946)", distractors: ["\"Tuyên ngôn Độc lập\" (2/9/1945)", "\"Lời kêu gọi toàn quốc kháng chiến\" (19/12/1946)", "\"Thư kêu gọi Tổng khởi nghĩa\" (8/1945)"] },
+            { id: 61, chapter: "CH1", difficulty: "Dễ", q: "Hội nghị nào của Đảng được coi là Hội nghị \"mở đầu\" cho việc chuyển hướng chỉ đạo chiến lược trong thời kỳ 1939–1945?", correct: "Hội nghị Ban Chấp hành Trung ương lần thứ 6 (11/1939)", distractors: ["Hội nghị Ban Chấp hành Trung ương lần thứ 7 (11/1940)", "Hội nghị Ban Chấp hành Trung ương lần thứ 8 (5/1941)", "Hội nghị Quân sự cách mạng Bắc Kỳ (4/1945)"] },
+            { id: 62, chapter: "CH1", difficulty: "Dễ", q: "Hội nghị nào được coi là Hội nghị \"hoàn chỉnh\" việc chuyển hướng chỉ đạo chiến lược của Đảng để chuẩn bị Tổng khởi nghĩa?", correct: "Hội nghị Ban Chấp hành Trung ương lần thứ 8 (5/1941)", distractors: ["Hội nghị Ban Chấp hành Trung ương lần thứ 6 (11/1939)", "Hội nghị Ban Chấp hành Trung ương lần thứ 7 (11/1940)", "Hội nghị Toàn quốc của Đảng ở Tân Trào (8/1945)"] },
+            { id: 63, chapter: "CH1", difficulty: "Dễ", q: "Sau 30 năm bôn ba tìm đường cứu nước, lãnh tụ Nguyễn Ái Quốc trở về Tổ quốc (tại Pác Bó, Cao Bằng) vào ngày tháng năm nào?", correct: "Ngày 28/1/1941", distractors: ["Ngày 19/5/1941", "Ngày 22/12/1944", "Ngày 3/2/1930"] },
+            { id: 64, chapter: "CH1", difficulty: "Trung bình", q: "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 8 (tháng 5/1941) đã cử ai giữ chức vụ Tổng Bí thư của Đảng?", correct: "Trường Chinh", distractors: ["Hoàng Văn Thụ", "Võ Nguyên Giáp", "Phạm Văn Đồng"] },
+            { id: 65, chapter: "CH1", difficulty: "Dễ", q: "Ai là người đã tuyên bố khi thoái vị: \"Sau 20 năm ngai vàng bệ ngọc, đã biết bao ngậm đắng nuốt cay. Từ nay lấy làm vui được làm dân một nước tự do\"?", correct: "Vua Bảo Đại", distractors: ["Vua Duy Tân", "Vua Hàm Nghi", "Trần Trọng Kim"] },
+            { id: 66, chapter: "CH1", difficulty: "Khó", q: "Lá cờ đỏ sao vàng 5 cánh được Quốc dân Đại hội Tân Trào quyết định chính thức trở thành Quốc kỳ của nước Việt Nam vào ngày nào?", correct: "Ngày 17/8/1945", distractors: ["Ngày 19/8/1945", "Ngày 2/9/1945", "Ngày 6/1/1946"] },
+            { id: 67, chapter: "CH1", difficulty: "Trung bình", q: "Ai là tác giả của hai văn kiện lý luận quan trọng: \"Đề cương Văn hóa Việt Nam\" (1943) và \"Kháng chiến nhất định thắng lợi\" (1947)?", correct: "Trường Chinh", distractors: ["Hồ Chí Minh", "Võ Nguyên Giáp", "Lê Duẩn"] },
+            { id: 68, chapter: "CH1", difficulty: "Dễ", q: "Theo thỏa thuận của Hội nghị Potsdam (7/1945), quân đội của hai nước Đồng minh nào được giao nhiệm vụ vào Việt Nam giải giáp quân đội Nhật?", correct: "Quân đội Anh và quân đội Trung Hoa Dân Quốc (Tưởng Giới Thạch)", distractors: ["Quân đội Mỹ và quân đội Liên Xô", "Quân đội Pháp và quân đội Mỹ", "Quân đội Anh và quân đội Pháp"] },
+
+            // ================= CHƯƠNG II: GIAI ĐOẠN 1945 - 1975 (69 CÂU) =================
+            // --- Phần 1: Giai đoạn 1945 - 1954 (30 câu) ---
+            { id: 69, chapter: "CH2", difficulty: "Rất dễ", q: "Tư tưởng cơ bản, xuyên suốt trong đường lối quân sự của Đảng Cộng sản Việt Nam là gì?", correct: "Chiến tranh nhân dân", distractors: ["Đánh nhanh thắng nhanh", "Chiến tranh quy ước hiện đại", "Phòng ngự chiến lược bị động"] },
+            { id: 70, chapter: "CH2", difficulty: "Dễ", q: "Khẩu hiệu \"Dân tộc trên hết, Tổ quốc trên hết\" được Đảng ta xác định trong văn kiện nào ngay sau Cách mạng Tháng Tám?", correct: "Chỉ thị Kháng chiến kiến quốc (25/11/1945)", distractors: ["Lời kêu gọi toàn quốc kháng chiến (19/12/1946)", "Chỉ thị Hòa để tiến (9/3/1946)", "Tuyên ngôn Độc lập (2/9/1945)"] },
+            { id: 71, chapter: "CH2", difficulty: "Khó", q: "Hội nghị Văn hóa toàn quốc lần thứ hai (nơi Tổng Bí thư Trường Chinh trình bày báo cáo \"Chủ nghĩa Mác và văn hóa Việt Nam\") tổ chức vào năm nào?", correct: "Năm 1948", distractors: ["Năm 1946", "Năm 1950", "Năm 1951"] },
+            { id: 72, chapter: "CH2", difficulty: "Dễ", q: "Chủ tịch Hồ Chí Minh căn dặn cán bộ, chiến sĩ Đại đoàn Quân Tiên Phong: \"Các vua Hùng đã có công dựng nước, Bác cháu ta phải cùng nhau giữ lấy nước\" tại đâu và khi nào?", correct: "Tại Đền Hùng (Phú Thọ) ngày 19/9/1954", distractors: ["Tại Quảng trường Ba Đình (Hà Nội) ngày 10/10/1954", "Tại Tân Trào (Tuyên Quang) ngày 16/8/1945", "Tại Mường Phăng (Điện Biên) ngày 7/5/1954"] },
+            { id: 73, chapter: "CH2", difficulty: "Trung bình", q: "Trong phong trào \"Tuần lễ vàng\" (từ 17 đến 24/9/1945), nhân dân cả nước đã tự nguyện quyên góp ủng hộ Chính phủ được bao nhiêu vàng và tiền?", correct: "370 kg vàng và hơn 20 triệu đồng", distractors: ["150 kg vàng và 10 triệu đồng", "500 kg vàng và 50 triệu đồng", "250 kg vàng và 15 triệu đồng"] },
+            { id: 74, chapter: "CH2", difficulty: "Dễ", q: "Trong giai đoạn từ tháng 9/1945 đến trước ngày 6/3/1946, sách lược đối ngoại của Đảng ta để đối phó với thù trong giặc ngoài là gì?", correct: "Hòa hoãn, nhân nhượng có nguyên tắc với quân Tưởng ở miền Bắc để tập trung chống Pháp ở miền Nam", distractors: ["Hòa hoãn với thực dân Pháp để đuổi 20 vạn quân Tưởng về nước", "Kiên quyết đánh cả quân Tưởng lẫn quân Pháp cùng một lúc", "Nhờ quân đội Anh làm trung gian đàm phán hòa bình với Pháp"] },
+            { id: 75, chapter: "CH2", difficulty: "Trung bình", q: "Đại diện Chính phủ Pháp đã ký với Chủ tịch Hồ Chí Minh bản Tạm ước Việt - Pháp ngày 14/9/1946 tại Pháp là ai?", correct: "Marius Moutet (Mu-tê)", distractors: ["Jean Sainteny (Xanh-tơ-ni)", "Georges Thierry d'Argenlieu (Đác-giăng-liơ)", "Henri Navarre (Na-va)"] },
+            { id: 76, chapter: "CH2", difficulty: "Rất dễ", q: "Tinh thần chiến đấu \"Quyết tử để Tổ quốc quyết sinh\" gắn liền với cuộc chiến đấu anh dũng của quân và dân địa phương nào trong 60 ngày đêm mở đầu toàn quốc kháng chiến?", correct: "Quân và dân Thủ đô Hà Nội (cuối năm 1946 đầu năm 1947)", distractors: ["Quân và dân thành phố Hải Phòng", "Quân và dân thành phố Nam Định", "Quân và dân cố đô Huế"] },
+            { id: 77, chapter: "CH2", difficulty: "Trung bình", q: "Chính cương của Đảng Lao động Việt Nam được thông qua tại Đại hội II (tháng 2/1951) xác định tính chất của xã hội Việt Nam lúc bấy giờ gồm những yếu tố nào?", correct: "Dân chủ nhân dân, một phần thuộc địa và nửa phong kiến", distractors: ["Thuộc địa nửa phong kiến hoàn toàn", "Xã hội chủ nghĩa và dân chủ nhân dân", "Tư bản chủ nghĩa nhà nước và phong kiến"] },
+            { id: 78, chapter: "CH2", difficulty: "Trung bình", q: "Mục đích chủ yếu của Đảng ta khi quyết định mở Chiến dịch Biên giới Thu - Đông năm 1950 là gì?", correct: "Tiêu diệt một bộ phận sinh lực địch, khai thông biên giới Việt - Trung, mở rộng và củng cố căn cứ địa Việt Bắc", distractors: ["Đập tan âm mưu đánh nhanh thắng nhanh của thực dân Pháp", "Giải phóng hoàn toàn vùng Tây Bắc và Thượng Lào", "Buộc thực dân Pháp phải ký Hiệp định Giơ-ne-vơ chấm dứt chiến tranh"] },
+            { id: 79, chapter: "CH2", difficulty: "Dễ", q: "Chủ tịch Hồ Chí Minh nhận định: \"Chiến dịch này là một chiến dịch rất quan trọng, không những về quân sự mà cả về chính trị, không những đối với trong nước mà cả đối với quốc tế\" là nói về chiến dịch nào?", correct: "Chiến dịch Điện Biên Phủ (1954)", distractors: ["Chiến dịch Việt Bắc Thu - Đông (1947)", "Chiến dịch Biên giới Thu - Đông (1950)", "Chiến dịch Hòa Bình (1951–1952)"] },
+            { id: 80, chapter: "CH2", difficulty: "Trung bình", q: "Hội Liên hiệp Quốc dân Việt Nam (Hội Liên Việt) thành lập tháng 5/1946 do nhân sĩ yêu nước nào làm Hội trưởng?", correct: "Cụ Huỳnh Thúc Kháng", distractors: ["Cụ Bùi Bằng Đoàn", "Cụ Tôn Đức Thắng", "Luật sư Phan Anh"] },
+            { id: 81, chapter: "CH2", difficulty: "Trung bình", q: "Chỉ thị \"Toàn dân kháng chiến\" của Ban Thường vụ Trung ương Đảng ra đời vào ngày tháng năm nào?", correct: "Ngày 12/12/1946", distractors: ["Ngày 19/12/1946", "Ngày 20/12/1946", "Ngày 25/11/1945"] },
+            { id: 82, chapter: "CH2", difficulty: "Rất dễ", q: "Phong trào do Đảng và Chính phủ phát động ngay sau Cách mạng Tháng Tám nhằm xóa nạn mù chữ cho nhân dân có tên là gì?", correct: "Bình dân học vụ", distractors: ["Bổ túc văn hóa", "Ánh sáng văn hóa", "Đời sống mới"] },
+            { id: 83, chapter: "CH2", difficulty: "Trung bình", q: "Chỉ thị \"Hòa để tiến\" của Ban Thường vụ Trung ương Đảng (nhằm giải thích chủ trương ký Hiệp định Sơ bộ 6/3/1946) ra đời vào năm nào?", correct: "Ngày 9/3/1946", distractors: ["Ngày 25/11/1945", "Ngày 14/9/1946", "Ngày 12/12/1946"] },
+            { id: 84, chapter: "CH2", difficulty: "Dễ", q: "Lãnh tụ Nguyễn Ái Quốc khẳng định: \"Trong lúc này quyền lợi dân tộc giải phóng cao hơn hết thảy\" tại Hội nghị nào của Đảng?", correct: "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 8 (5/1941)", distractors: ["Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 6 (11/1939)", "Hội nghị Thành lập Đảng (2/1930)", "Đại hội đại biểu toàn quốc lần thứ II (2/1951)"] },
+            { id: 85, chapter: "CH2", difficulty: "Dễ", q: "Sau thất bại ở Chiến dịch Việt Bắc Thu - Đông 1947, thực dân Pháp buộc phải chuyển sang chiến lược đánh lâu dài và tăng cường thực hiện âm mưu gì?", correct: "\"Dùng người Việt trị người Việt, lấy chiến tranh nuôi chiến tranh\"", distractors: ["\"Đánh nhanh thắng nhanh\" bằng lực lượng cơ động tinh nhuệ", "\"Tìm và diệt\" chủ lực quân đội nhân dân Việt Nam", "\"Bình định có trọng điểm\" toàn bộ vùng đồng bằng Bắc Bộ"] },
+            { id: 86, chapter: "CH2", difficulty: "Khó", q: "Trong cuộc kháng chiến chống thực dân Pháp (1945–1954), tính chất \"nhân dân\" của cuộc kháng chiến được thể hiện tập trung nhất ở yếu tố nào?", correct: "Đường lối kháng chiến toàn dân, toàn diện, dựa vào sức mạnh của toàn thể nhân dân", distractors: ["Mục đích kháng chiến chỉ nhằm giành lại ruộng đất cho giai cấp nông dân", "Sự viện trợ quân sự toàn diện của các nước xã hội chủ nghĩa", "Hình thức đấu tranh nghị trường hợp pháp tại Quốc hội Pháp"] },
+            { id: 87, chapter: "CH2", difficulty: "Rất dễ", q: "Điền từ còn thiếu vào câu nói của Chủ tịch Hồ Chí Minh: \"Giặc đói, giặc dốt là ... của giặc ngoại xâm\"?", correct: "Đồng minh", distractors: ["Tay sai", "Kẻ thù", "Công cụ"] },
+            { id: 88, chapter: "CH2", difficulty: "Rất dễ", q: "Điền cụm từ còn thiếu vào lời căn dặn nổi tiếng của Chủ tịch Hồ Chí Minh tháng 8/1945: \"Dù phải hy sinh tới đâu, dù phải đốt cháy cả ... cũng phải giành cho được độc lập\"?", correct: "Dãy Trường Sơn", distractors: ["Núi rừng Việt Bắc", "Đồng bằng Bắc Bộ", "Chiến khu Tân Trào"] },
+            { id: 89, chapter: "CH2", difficulty: "Rất dễ", q: "Để giải quyết tận gốc nạn đói sau Cách mạng Tháng Tám 1945, Đảng và Chính phủ đã phát động biện pháp căn cơ, lâu dài nào?", correct: "Tăng gia sản xuất, thực hành tiết kiệm (\"Tấc đất tấc vàng\")", distractors: ["Nhận viện trợ lương thực khẩn cấp từ các nước Đồng minh", "Tịch thu toàn bộ ruộng đất của địa chủ chia ngay cho nông dân", "Tổ chức các đội quân đi thu mua lúa gạo ở nước ngoài"] },
+            { id: 90, chapter: "CH2", difficulty: "Rất dễ", q: "Chiến thắng quân sự nào của quân và dân ta được ghi nhận là \"Cột mốc lịch sử bằng vàng, thiên sử vàng của dân tộc Việt Nam\" trong thế kỷ XX?", correct: "Chiến thắng Điện Biên Phủ (7/5/1954)", distractors: ["Chiến thắng Việt Bắc Thu - Đông (1947)", "Chiến thắng Biên giới Thu - Đông (1950)", "Chiến thắng \"Điện Biên Phủ trên không\" (1972)"] },
+            { id: 91, chapter: "CH2", difficulty: "Trung bình", q: "Đại hội đại biểu toàn quốc lần thứ II của Đảng (tháng 2/1951) được tổ chức tại địa điểm nào?", correct: "Xã Vinh Quang, huyện Chiêm Hóa, tỉnh Tuyên Quang", distractors: ["Xã Tân Trào, huyện Sơn Dương, tỉnh Tuyên Quang", "Hang Pác Bó, huyện Hà Quảng, tỉnh Cao Bằng", "Định Hóa, tỉnh Thái Nguyên"] },
+            { id: 92, chapter: "CH2", difficulty: "Trung bình", q: "\"Cương lĩnh ruộng đất\" của Đảng Lao động Việt Nam được Hội nghị toàn quốc lần thứ nhất của Đảng thông qua vào thời gian nào?", correct: "Tháng 11/1953", distractors: ["Tháng 2/1951", "Tháng 5/1954", "Tháng 12/1946"] },
+            { id: 93, chapter: "CH2", difficulty: "Rất dễ", q: "Cuộc Tổng tuyển cử bầu Quốc hội khóa I của nước Việt Nam Dân chủ Cộng hòa diễn ra vào ngày tháng năm nào?", correct: "Ngày 6/1/1946", distractors: ["Ngày 2/9/1945", "Ngày 2/3/1946", "Ngày 9/11/1946"] },
+            { id: 94, chapter: "CH2", difficulty: "Trung bình", q: "Để tránh mũi nhọn công kích của kẻ thù, Đảng Cộng sản Đông Dương tuyên bố \"tự giải tán\" (thực chất là rút vào hoạt động bí mật) vào ngày nào và lấy tên công khai là gì?", correct: "Ngày 11/11/1945, lấy tên là \"Hội nghiên cứu Chủ nghĩa Mác ở Đông Dương\"", distractors: ["Ngày 25/11/1945, lấy tên là \"Đảng Lao động Việt Nam\"", "Ngày 6/3/1946, lấy tên là \"Mặt trận Liên Việt\"", "Ngày 19/12/1946, lấy tên là \"Hội Văn hóa Cứu quốc\""] },
+            { id: 95, chapter: "CH2", difficulty: "Dễ", q: "Mục đích chiến lược của Đảng và Chủ tịch Hồ Chí Minh khi ký Hiệp định Sơ bộ (6/3/1946) với đại diện Chính phủ Pháp là gì?", correct: "Đuổi nhanh 20 vạn quân Tưởng về nước, tránh cùng lúc đối đầu nhiều kẻ thù và tranh thủ thời gian hòa bình củng cố lực lượng", distractors: ["Công nhận quyền cai trị lâu dài của thực dân Pháp trên toàn cõi Đông Dương", "Nhờ quân đội Pháp giúp đỡ tiêu diệt lực lượng phản động Việt Quốc, Việt Cách", "Chấm dứt vĩnh viễn mọi xung đột vũ trang giữa Việt Nam và Pháp"] },
+            { id: 96, chapter: "CH2", difficulty: "Rất dễ", q: "Nguyên nhân trực tiếp dẫn đến việc Đảng và Chính phủ phát động Toàn quốc kháng chiến chống thực dân Pháp vào đêm 19/12/1946 là gì?", correct: "Do dã tâm xâm lược của thực dân Pháp (gửi tối hậu thư đòi tước vũ khí tự vệ Hà Nội)", distractors: ["Do quân đội Tưởng Giới Thạch quay trở lại xâm lược miền Bắc", "Do sự can thiệp quân sự trực tiếp của đế quốc Mỹ vào miền Nam", "Do nhân dân ta đã chuẩn bị đầy đủ vũ khí hiện đại để tổng phản công"] },
+            { id: 97, chapter: "CH2", difficulty: "Trung bình", q: "Chỉ thị \"Nhật - Pháp bắn nhau và hành động của chúng ta\" (12/3/1945) xác định kẻ thù cụ thể, trước mắt và duy nhất của nhân dân Đông Dương lúc này là ai?", correct: "Phát xít Nhật", distractors: ["Thực dân Pháp và phát xít Nhật", "Đế quốc Pháp", "Bọn Việt gian thân Nhật"] },
+            { id: 98, chapter: "CH2", difficulty: "Dễ", q: "Âm mưu thâm độc của 20 vạn quân Tưởng Giới Thạch cùng tay sai Việt Quốc, Việt Cách khi kéo vào miền Bắc Việt Nam sau tháng 8/1945 là gì?", correct: "\"Diệt Cộng, cầm Hồ, phá Việt Minh\"", distractors: ["\"Giải giáp quân Nhật và bảo vệ chính quyền cách mạng\"", "\"Chia cắt lâu dài đất nước Việt Nam tại vĩ tuyến 16\"", "\"Phối hợp với thực dân Pháp khôi phục chế độ thuộc địa\""] },
+
+            // --- Phần 2: Giai đoạn 1954 - 1975 (39 câu) ---
+            { id: 99, chapter: "CH2", difficulty: "Rất dễ", q: "Thời kỳ quá độ lên chủ nghĩa xã hội ở miền Bắc nước ta bắt đầu từ mốc thời gian nào?", correct: "Sau năm 1954 (khi miền Bắc hoàn toàn giải phóng)", distractors: ["Sau năm 1945 (khi Cách mạng Tháng Tám thành công)", "Sau năm 1975 (khi đất nước hoàn toàn thống nhất)", "Sau năm 1986 (khi bắt đầu công cuộc Đổi mới)"] },
+            { id: 100, chapter: "CH2", difficulty: "Rất dễ", q: "Thời kỳ quá độ lên chủ nghĩa xã hội trên phạm vi cả nước Việt Nam bắt đầu từ khi nào?", correct: "Sau năm 1975 (đại thắng mùa Xuân 1975)", distractors: ["Sau năm 1954", "Sau năm 1960", "Sau năm 1986"] },
+            { id: 101, chapter: "CH2", difficulty: "Dễ", q: "Nữ tướng nào giữ chức vụ Phó Tư lệnh Quân Giải phóng miền Nam Việt Nam trong cuộc kháng chiến chống Mỹ cứu nước?", correct: "Nguyễn Thị Định", distractors: ["Nguyễn Thị Bình", "Võ Thị Thắng", "Nguyễn Thị Minh Khai"] },
+            { id: 102, chapter: "CH2", difficulty: "Trung bình", q: "Văn kiện \"Đề cương cách mạng miền Nam\" (8/1956) vạch rõ con đường đấu tranh của nhân dân miền Nam do đồng chí nào soạn thảo?", correct: "Lê Duẩn", distractors: ["Trường Chinh", "Phạm Văn Đồng", "Nguyễn Chí Thanh"] },
+            { id: 103, chapter: "CH2", difficulty: "Dễ", q: "Tuyến đường vận tải chiến lược trên bộ (đường Trường Sơn - đường Hồ Chí Minh) chi viện cho miền Nam được mang phiên hiệu đoàn quân sự nào?", correct: "Đoàn 559", distractors: ["Đoàn 759", "Đoàn 959", "Đoàn 308"] },
+            { id: 104, chapter: "CH2", difficulty: "Dễ", q: "Tuyến đường vận tải chiến lược trên biển (Đường Hồ Chí Minh trên biển với những đoàn tàu không số) mang phiên hiệu nào?", correct: "Đoàn 759", distractors: ["Đoàn 559", "Đoàn 959", "Đoàn 125"] },
+            { id: 105, chapter: "CH2", difficulty: "Khó", q: "Tại Hội nghị Chính trị đặc biệt (3/1964), Chủ tịch Hồ Chí Minh đã kêu gọi đồng bào miền Bắc đẩy mạnh phong trào thi đua nào?", correct: "\"Mỗi người làm việc bằng hai để đền đáp lại cho đồng bào miền Nam ruột thịt\"", distractors: ["\"Thóc không thiếu một cân, quân không thiếu một người\"", "\"Ba sẵn sàng\" và \"Ba đảm đang\"", "\"Tay búa tay súng, tay cày tay súng\""] },
+            { id: 106, chapter: "CH2", difficulty: "Trung bình", q: "Phong trào thi đua \"Ba nhất\" trong kháng chiến chống Mỹ (1960–1965) là phong trào tiêu biểu của lĩnh vực nào?", correct: "Lĩnh vực quân sự (Quân đội nhân dân)", distractors: ["Lĩnh vực sản xuất nông nghiệp", "Lĩnh vực giáo dục - đào tạo", "Lĩnh vực giao thông vận tải"] },
+            { id: 107, chapter: "CH2", difficulty: "Dễ", q: "Phong trào \"Ba sẵn sàng\" trong kháng chiến chống Mỹ cứu nước là phong trào thi đua sôi nổi của lực lượng nào?", correct: "Đoàn Thanh niên (Tuổi trẻ miền Bắc)", distractors: ["Hội Liên hiệp Phụ nữ", "Giai cấp công nhân", "Giai cấp nông dân tập thể"] },
+            { id: 108, chapter: "CH2", difficulty: "Dễ", q: "Khẩu hiệu hành động \"Tay búa, tay súng\" là phong trào thi đua yêu nước của giai cấp nào ở hậu phương miền Bắc?", correct: "Giai cấp công nhân", distractors: ["Giai cấp nông dân", "Đội ngũ trí thức", "Học sinh, sinh viên"] },
+            { id: 109, chapter: "CH2", difficulty: "Dễ", q: "Quân và dân miền Bắc đã đánh bại cuộc tập kích chiến lược bằng máy bay B-52 của đế quốc Mỹ làm nên trận \"Điện Biên Phủ trên không\" trong thời gian nào?", correct: "12 ngày đêm (từ ngày 18 đến ngày 30/12/1972)", distractors: ["7 ngày đêm (từ ngày 15 đến ngày 22/12/1972)", "15 ngày đêm (từ ngày 10 đến ngày 25/12/1972)", "10 ngày đêm (từ ngày 20 đến ngày 30/12/1972)"] },
+            { id: 110, chapter: "CH2", difficulty: "Trung bình", q: "Kế hoạch Xta-lây - Tay-lo (Staley-Taylor) nằm trong chiến lược chiến tranh nào của Mỹ ở miền Nam và có mục đích chủ yếu là gì?", correct: "Chiến lược \"Chiến tranh đặc biệt\" — nhằm bình định miền Nam trong 18 tháng, lập ấp chiến lược tách dân khỏi cách mạng", distractors: ["Chiến lược \"Chiến tranh cục bộ\" — nhằm \"tìm và diệt\" chủ lực Quân Giải phóng", "Chiến lược \"Việt Nam hóa chiến tranh\" — nhằm rút dần quân Mỹ về nước", "Chiến lược \"Chiến tranh đơn phương\" — nhằm thực hiện chính sách \"tố cộng, diệt cộng\""] },
+            { id: 111, chapter: "CH2", difficulty: "Trung bình", q: "Theo Hiệp định Giơ-ne-vơ năm 1954, thời hạn để quân đội viễn chinh Pháp rút hết khỏi miền Bắc (từ vĩ tuyến 17 trở ra) là bao nhiêu ngày?", correct: "300 ngày", distractors: ["100 ngày", "200 ngày", "365 ngày"] },
+            { id: 112, chapter: "CH2", difficulty: "Dễ", q: "Chiến thắng quân sự nào đầu năm 1963 đã chứng minh quân dân miền Nam hoàn toàn có khả năng đánh bại chiến thuật \"trực thăng vận\" và \"thiết xa vận\" của Mỹ - ngụy?", correct: "Chiến thắng Ấp Bắc (Mỹ Tho, tháng 1/1963)", distractors: ["Chiến thắng Bình Giã (Bà Rịa, cuối năm 1964)", "Chiến thắng Vạn Tường (Quảng Ngãi, tháng 8/1965)", "Chiến thắng Núi Thành (Quảng Nam, tháng 5/1965)"] },
+            { id: 113, chapter: "CH2", difficulty: "Trung bình", q: "Những chiến thắng lớn nào cuối năm 1964 – đầu năm 1965 đã làm phá sản hoàn toàn chiến lược \"Chiến tranh đặc biệt\" của đế quốc Mỹ?", correct: "Bình Giã, Ba Gia, Đồng Xoài (1964–1965)", distractors: ["Ấp Bắc, Vạn Tường, Plây Me (1963–1965)", "Đường 9 - Nam Lào, Thành cổ Quảng Trị (1971–1972)", "Phước Long, Buôn Ma Thuột, Xuân Lộc (1975)"] },
+            { id: 114, chapter: "CH2", difficulty: "Dễ", q: "Cuộc chiến tranh nào của đế quốc Mỹ ở miền Nam Việt Nam (1965–1968) được tiến hành bằng quân viễn chinh Mỹ và chư hầu với chiến lược \"Tìm và diệt\"?", correct: "Chiến tranh cục bộ", distractors: ["Chiến tranh đặc biệt", "Việt Nam hóa chiến tranh", "Chiến tranh đơn phương"] },
+            { id: 115, chapter: "CH2", difficulty: "Dễ", q: "Đường lối tiến hành đồng thời hai chiến lược cách mạng ở hai miền Nam - Bắc và đường lối xây dựng chủ nghĩa xã hội ở miền Bắc được thông qua tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ III của Đảng (9/1960)", distractors: ["Đại hội đại biểu toàn quốc lần thứ II (2/1951)", "Đại hội đại biểu toàn quốc lần thứ IV (12/1976)", "Hội nghị Trung ương lần thứ 15 (1/1959)"] },
+            { id: 116, chapter: "CH2", difficulty: "Dễ", q: "Cuộc chiến đấu bảo vệ Thành cổ Quảng Trị mùa hè năm 1972 của quân và dân ta diễn ra ác liệt trong bao nhiêu ngày đêm?", correct: "81 ngày đêm (từ 28/6 đến 16/9/1972)", distractors: ["60 ngày đêm", "56 ngày đêm", "12 ngày đêm"] },
+            { id: 117, chapter: "CH2", difficulty: "Rất dễ", q: "Người chiến sĩ Đại đội trưởng xe tăng đã cắm lá cờ giải phóng trên nóc Dinh Độc Lập trưa ngày 30/4/1975 là ai?", correct: "Bùi Quang Thận", distractors: ["Phạm Xuân Thệ", "Nguyễn Văn Tập", "Vũ Đăng Toàn"] },
+            { id: 118, chapter: "CH2", difficulty: "Trung bình", q: "Câu nói nổi tiếng: \"Không có gì quý hơn độc lập, tự do. Đến ngày thắng lợi, nhân dân ta sẽ xây dựng lại đất nước ta đàng hoàng hơn, to đẹp hơn!\" được Chủ tịch Hồ Chí Minh viết trong văn kiện nào?", correct: "\"Lời kêu gọi chống Mỹ, cứu nước\" ngày 17/7/1966", distractors: ["\"Di chúc\" của Chủ tịch Hồ Chí Minh (5/1969)", "\"Tuyên ngôn Độc lập\" ngày 2/9/1945", "\"Lời kêu gọi toàn quốc kháng chiến\" ngày 19/12/1946"] },
+            { id: 119, chapter: "CH2", difficulty: "Khó", q: "Luận điểm khẳng định quyết tâm thực hiện Di chúc của Bác: xây dựng lại đất nước ta \"đàng hoàng hơn, to đẹp hơn\" được chính thức đưa vào văn kiện nào của Đảng sau ngày thống nhất?", correct: "Văn kiện Đại hội đại biểu toàn quốc lần thứ IV của Đảng (1976)", distractors: ["Văn kiện Đại hội đại biểu toàn quốc lần thứ III (1960)", "Nghị quyết Hội nghị Trung ương 24 khóa III (1975)", "Văn kiện Đại hội đại biểu toàn quốc lần thứ VI (1986)"] },
+            { id: 120, chapter: "CH2", difficulty: "Rất dễ", q: "Chính quyền tay sai Ngô Đình Diệm ở miền Nam đã thực hiện chính sách đàn áp đẫm máu nào nhằm tiêu diệt lực lượng cách mạng?", correct: "Chính sách \"Tố cộng, diệt cộng\" và Luật 10/59", distractors: ["Chính sách \"Khai hóa văn minh\"", "Chính sách \"Bình định nông thôn mở rộng\"", "Chính sách \"Đại Đông Á\""] },
+            { id: 121, chapter: "CH2", difficulty: "Dễ", q: "Hình thức đấu tranh chủ yếu của cách mạng miền Nam trong giai đoạn từ năm 1954 đến năm 1958 là gì?", correct: "Đấu tranh chính trị hòa bình đòi thi hành Hiệp định Giơ-ne-vơ", distractors: ["Đấu tranh vũ trang quy mô lớn đánh chiếm các đô thị", "Tổng công kích, tổng khởi nghĩa đồng loạt", "Đấu tranh ngoại giao kết hợp tiến công quân sự"] },
+            { id: 122, chapter: "CH2", difficulty: "Dễ", q: "Lực lượng vũ trang nhân dân ba thứ quân của nước ta bao gồm những lực lượng nào?", correct: "Bộ đội chủ lực, Bộ đội địa phương và Dân quân du kích", distractors: ["Lục quân, Hải quân và Phòng không - Không quân", "Quân chính quy, Quân dự bị và Cảnh sát nhân dân", "Binh chủng hợp thành, Bộ đội biên phòng và Thanh niên xung phong"] },
+            { id: 123, chapter: "CH2", difficulty: "Trung bình", q: "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 21 (tháng 7/1973) xác định nhiệm vụ cơ bản của cách mạng miền Nam trong giai đoạn mới là gì?", correct: "Tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân, kiên quyết giữ vững con đường cách mạng bạo lực", distractors: ["Tạm ngừng đấu tranh quân sự để chờ đợi tổng tuyển cử hòa bình với chính quyền Sài Gòn", "Chuyển ngay miền Nam sang tiến hành cách mạng xã hội chủ nghĩa", "Tập trung toàn lực vào đấu tranh nghị trường tại Quốc hội Sài Gòn"] },
+            { id: 124, chapter: "CH2", difficulty: "Khó", q: "Sau thất bại nặng nề trong cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968, chính phủ Mỹ buộc phải chấp nhận đàm phán bốn bên tại Hội nghị Paris với Việt Nam từ thời gian nào?", correct: "Tháng 1/1969 (đàm phán song phương bắt đầu từ tháng 5/1968)", distractors: ["Tháng 1/1973", "Tháng 12/1972", "Tháng 4/1975"] },
+            { id: 125, chapter: "CH2", difficulty: "Dễ", q: "Bộ Chính trị quyết định mở cuộc Tổng tiến công và nổi dậy đồng loạt trên toàn miền Nam (Tết Mậu Thân) vào năm nào?", correct: "Năm 1968", distractors: ["Năm 1965", "Năm 1972", "Năm 1975"] },
+            { id: 126, chapter: "CH2", difficulty: "Khó", q: "Từ năm 1967, đồng chí nào được Bộ Chính trị cử giữ chức vụ Bí thư Trung ương Cục miền Nam trực tiếp lãnh đạo chiến trường miền Nam?", correct: "Phạm Hùng", distractors: ["Nguyễn Văn Linh", "Lê Đức Thọ", "Võ Văn Kiệt"] },
+            { id: 127, chapter: "CH2", difficulty: "Trung bình", q: "Hội nghị nào của Đảng quyết định chuyển toàn bộ hoạt động kinh tế, xã hội của miền Bắc từ thời bình sang thời chiến khi Mỹ mở rộng chiến tranh phá hoại?", correct: "Hội nghị Ban Chấp hành Trung ương lần thứ 11 (3/1965)", distractors: ["Hội nghị Ban Chấp hành Trung ương lần thứ 15 (1/1959)", "Hội nghị Ban Chấp hành Trung ương lần thứ 9 (11/1963)", "Hội nghị Ban Chấp hành Trung ương lần thứ 21 (7/1973)"] },
+            { id: 128, chapter: "CH2", difficulty: "Rất dễ", q: "Đại hội đại biểu toàn quốc lần thứ III của Đảng (tháng 9/1960) được tổ chức tại địa điểm nào?", correct: "Thủ đô Hà Nội", distractors: ["Tuyên Quang", "Thái Nguyên", "Hải Phòng"] },
+            { id: 129, chapter: "CH2", difficulty: "Rất dễ", q: "Vị Đại tướng nào giữ chức vụ Tư lệnh Bộ Chỉ huy Chiến dịch Hồ Chí Minh lịch sử giải phóng Sài Gòn - Gia Định (tháng 4/1975)?", correct: "Đại tướng Văn Tiến Dũng", distractors: ["Đại tướng Võ Nguyên Giáp", "Đại tướng Nguyễn Chí Thanh", "Đại tướng Hoàng Văn Thái"] },
+            { id: 130, chapter: "CH2", difficulty: "Dễ", q: "Hội nghị nào của Ban Chấp hành Trung ương Đảng đã mở đường cho phong trào \"Đồng khởi\" bùng nổ mạnh mẽ ở miền Nam năm 1959–1960?", correct: "Hội nghị Ban Chấp hành Trung ương lần thứ 15 (1/1959)", distractors: ["Hội nghị Ban Chấp hành Trung ương lần thứ 11 (3/1965)", "Hội nghị Ban Chấp hành Trung ương lần thứ 6 (7/1954)", "Hội nghị Ban Chấp hành Trung ương lần thứ 21 (7/1973)"] },
+            { id: 131, chapter: "CH2", difficulty: "Trung bình", q: "Quốc hội khóa mấy của nước Việt Nam thống nhất đã quyết định đổi tên nước thành Cộng hòa Xã hội Chủ nghĩa Việt Nam vào tháng 7/1976?", correct: "Quốc hội khóa VI (năm 1976)", distractors: ["Quốc hội khóa I (năm 1946)", "Quốc hội khóa V (năm 1975)", "Quốc hội khóa VII (năm 1981)"] },
+            { id: 132, chapter: "CH2", difficulty: "Rất dễ", q: "Ngay sau khi Hiệp định Giơ-ne-vơ được ký kết (tháng 7/1954), đặc điểm lớn nhất và bao trùm của tình hình đất nước ta là gì?", correct: "Đất nước tạm thời bị chia cắt làm hai miền với hai chế độ chính trị - xã hội khác nhau", distractors: ["Cả nước hoàn toàn độc lập và cùng đi lên chủ nghĩa xã hội", "Thực dân Pháp tiếp tục cai trị cả hai miền Nam - Bắc", "Quân đội Mỹ trực tiếp thay thế Pháp cai trị toàn bộ lãnh thổ Việt Nam"] },
+            { id: 133, chapter: "CH2", difficulty: "Dễ", q: "Cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975 được mở màn bằng chiến dịch tiến công chiến lược nào?", correct: "Chiến dịch Tây Nguyên (mở đầu bằng trận then chốt Buôn Ma Thuột)", distractors: ["Chiến dịch Trị - Thiên - Huế", "Chiến dịch Đà Nẵng", "Chiến dịch Hồ Chí Minh"] },
+            { id: 134, chapter: "CH2", difficulty: "Trung bình", q: "Cuộc hành quân quy mô lớn \"Gian-xơn Xi-ti\" (Junction City) đánh vào căn cứ Dương Minh Châu (Tây Ninh) đầu năm 1967 nằm trong chiến lược chiến tranh nào của Mỹ?", correct: "Chiến tranh cục bộ", distractors: ["Chiến tranh đặc biệt", "Việt Nam hóa chiến tranh", "Đông Dương hóa chiến tranh"] },
+            { id: 135, chapter: "CH2", difficulty: "Rất dễ", q: "Danh hiệu cao quý \"Thành đồng Tổ quốc\" được Chủ tịch Hồ Chí Minh và nhân dân cả nước trao tặng cho đồng bào và chiến sĩ miền nào?", correct: "Đồng bào và chiến sĩ Nam Bộ", distractors: ["Quân và dân khu V", "Quân và dân Thủ đô Hà Nội", "Quân và dân vùng căn cứ Việt Bắc"] },
+            { id: 136, chapter: "CH2", difficulty: "Dễ", q: "Mệnh lệnh lịch sử: \"Thần tốc, thần tốc hơn nữa; táo bạo, táo bạo hơn nữa, tranh thủ từng giờ, từng phút, xốc tới mặt trận, giải phóng miền Nam. Quyết chiến và toàn thắng!\" là của ai và vào thời gian nào?", correct: "Đại tướng Võ Nguyên Giáp (ngày 7/4/1975)", distractors: ["Đại tướng Văn Tiến Dũng (ngày 26/4/1975)", "Tổng Bí thư Lê Duẩn (ngày 30/4/1975)", "Chủ tịch Hồ Chí Minh (ngày 17/7/1966)"] },
+            { id: 137, chapter: "CH2", difficulty: "Trung bình", q: "Ai là người đã tuyên bố ngang ngược tại Washington năm 1957: \"Biên giới Hoa Kỳ kéo dài đến tận vĩ tuyến 17\"?", correct: "Ngô Đình Diệm", distractors: ["Nguyễn Văn Thiệu", "Lyndon B. Johnson", "Richard Nixon"] },
+
+            // ================= CHƯƠNG III: CÁCH MẠNG XHCN & ĐỔI MỚI (31 CÂU) =================
+            { id: 138, chapter: "CH3", difficulty: "Khó", q: "Theo nhận thức lý luận của Đảng ta về kinh tế thị trường, yếu tố kinh tế hàng hóa, kinh tế thị trường đã manh nha xuất hiện ở Việt Nam từ thời kỳ nào?", correct: "Từ thời kỳ phong kiến", distractors: ["Chỉ xuất hiện từ Đại hội VI (1986)", "Chỉ xuất hiện từ Đại hội IX (2001)", "Từ thời kỳ Pháp thuộc"] },
+            { id: 139, chapter: "CH3", difficulty: "Trung bình", q: "Cơ chế quản lý kinh tế tập trung quan liêu bao cấp ở nước ta trước Đổi mới được thực hiện chủ yếu dưới mấy hình thức bao cấp?", correct: "3 hình thức: Bao cấp qua giá, bao cấp qua chế độ tem phiếu, bao cấp qua chế độ cấp phát vốn ngân sách", distractors: ["2 hình thức: Bao cấp qua tiền lương và bao cấp qua xuất nhập khẩu", "4 hình thức: Bao cấp qua giá, tem phiếu, tín dụng và ngoại hối", "Chỉ có 1 hình thức duy nhất là phân phối hiện vật qua tem phiếu"] },
+            { id: 140, chapter: "CH3", difficulty: "Trung bình", q: "Chỉ thị số 100-CT/TW của Ban Bí thư Trung ương Đảng về cải tiến công tác khoán trong nông nghiệp ra đời vào ngày tháng năm nào?", correct: "Ngày 13/1/1981", distractors: ["Ngày 5/4/1988", "Ngày 15/12/1986", "Ngày 20/9/1979"] },
+            { id: 141, chapter: "CH3", difficulty: "Dễ", q: "Nội dung cốt lõi mang tính đột phá của Chỉ thị 100-CT/TW (1/1981) trong lĩnh vực nông nghiệp là gì?", correct: "Khoán sản phẩm đến nhóm và người lao động trong hợp tác xã nông nghiệp", distractors: ["Giao quyền sử dụng ruộng đất ổn định lâu dài cho hộ gia đình (Khoán 10)", "Xóa bỏ hoàn toàn các hợp tác xã nông nghiệp trên cả nước", "Chuyển toàn bộ nông nghiệp sang sản xuất hàng hóa xuất khẩu"] },
+            { id: 142, chapter: "CH3", difficulty: "Dễ", q: "Mô hình kinh tế tổng quát của nước ta trong thời kỳ quá độ lên chủ nghĩa xã hội là \"Kinh tế thị trường định hướng xã hội chủ nghĩa\" được chính thức nêu ra tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)"] },
+            { id: 143, chapter: "CH3", difficulty: "Dễ", q: "Trong nền kinh tế thị trường định hướng xã hội chủ nghĩa ở nước ta hiện nay, hình thức phân phối nào giữ vai trò chủ yếu?", correct: "Phân phối theo kết quả lao động và hiệu quả kinh tế", distractors: ["Phân phối bình quân theo đầu người", "Phân phối hoàn toàn theo mức đóng góp vốn", "Phân phối thông qua hệ thống phúc lợi xã hội bao cấp"] },
+            { id: 144, chapter: "CH3", difficulty: "Trung bình", q: "Sự khác biệt cơ bản nhất về mặt kinh tế giữa kinh tế thị trường định hướng xã hội chủ nghĩa ở Việt Nam với kinh tế thị trường tư bản chủ nghĩa là gì?", correct: "Vai trò chủ đạo của kinh tế nhà nước trong nền kinh tế nhiều thành phần", distractors: ["Không tồn tại thành phần kinh tế tư nhân và kinh tế có vốn đầu tư nước ngoài", "Nhà nước trực tiếp ấn định giá cả của mọi loại hàng hóa trên thị trường", "Không chịu sự tác động của quy luật cung - cầu và quy luật cạnh tranh"] },
+            { id: 145, chapter: "CH3", difficulty: "Trung bình", q: "Đại hội nào của Đảng chính thức thông qua chủ trương cho phép Đảng viên làm kinh tế tư nhân?", correct: "Đại hội đại biểu toàn quốc lần thứ X (năm 2006)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)", "Đại hội đại biểu toàn quốc lần thứ XI (năm 2011)"] },
+            { id: 146, chapter: "CH3", difficulty: "Dễ", q: "Đại hội nào của Đảng khẳng định quan điểm chỉ đạo: \"Cùng với khoa học và công nghệ, giáo dục và đào tạo là quốc sách hàng đầu\"?", correct: "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)"] },
+            { id: 147, chapter: "CH3", difficulty: "Khó", q: "Việt Nam và Campuchia ký Hiệp ước hòa bình, hữu nghị và hợp tác (sau khi giúp nhân dân Campuchia thoát khỏi họa diệt chủng Pol Pot) vào năm nào?", correct: "Năm 1979", distractors: ["Năm 1977", "Năm 1982", "Năm 1989"] },
+            { id: 148, chapter: "CH3", difficulty: "Dễ", q: "Nước Cộng hòa Xã hội Chủ nghĩa Việt Nam chính thức gia nhập tổ chức Liên hợp quốc (trở thành thành viên thứ 149) vào năm nào?", correct: "Năm 1977", distractors: ["Năm 1975", "Năm 1976", "Năm 1986"] },
+            { id: 149, chapter: "CH3", difficulty: "Rất dễ", q: "Việt Nam chính thức trở thành thành viên thứ 7 của Hiệp hội các quốc gia Đông Nam Á (ASEAN) vào năm nào?", correct: "Năm 1995", distractors: ["Năm 1991", "Năm 1998", "Năm 2000"] },
+            { id: 150, chapter: "CH3", difficulty: "Rất dễ", q: "Việt Nam chính thức trở thành thành viên thứ 150 của Tổ chức Thương mại Thế giới (WTO) vào năm nào?", correct: "Năm 2007 (gia nhập ngày 11/1/2007)", distractors: ["Năm 1995", "Năm 2001", "Năm 2010"] },
+            { id: 151, chapter: "CH3", difficulty: "Dễ", q: "Đặc trưng chủ yếu của đường lối công nghiệp hóa ở nước ta trong thời kỳ trước Đổi mới (1960–1985) là gì?", correct: "Ưu tiên phát triển công nghiệp nặng một cách hợp lý", distractors: ["Tập trung phát triển công nghiệp nhẹ và dịch vụ du lịch", "Phát triển kinh tế tri thức gắn với chuyển đổi số", "Lấy xuất khẩu nguyên liệu thô làm mũi nhọn hàng đầu"] },
+            { id: 152, chapter: "CH3", difficulty: "Trung bình", q: "Đường lối công nghiệp hóa xã hội chủ nghĩa lần đầu tiên được đề ra ở nước ta tại Đại hội đại biểu toàn quốc lần thứ mấy?", correct: "Đại hội đại biểu toàn quốc lần thứ III (năm 1960)", distractors: ["Đại hội đại biểu toàn quốc lần thứ II (năm 1951)", "Đại hội đại biểu toàn quốc lần thứ IV (năm 1976)", "Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)"] },
+            { id: 153, chapter: "CH3", difficulty: "Trung bình", q: "Chủ trương \"Đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước\" (đưa đất nước bước vào thời kỳ phát triển mới) được đề ra tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", "Đại hội đại biểu toàn quốc lần thứ X (năm 2006)"] },
+            { id: 154, chapter: "CH3", difficulty: "Dễ", q: "Đảng ta xác định yếu tố nào là \"động lực\" của quá trình công nghiệp hóa, hiện đại hóa đất nước?", correct: "Khoa học và công nghệ", distractors: ["Vốn đầu tư nước ngoài (FDI)", "Tài nguyên thiên nhiên phong phú", "Nguồn lao động phổ thông giá rẻ"] },
+            { id: 155, chapter: "CH3", difficulty: "Rất dễ", q: "Quốc gia nào đã tiến hành cuộc Cách mạng công nghiệp đầu tiên trên thế giới (vào nửa sau thế kỷ XVIII)?", correct: "Nước Anh", distractors: ["Nước Pháp", "Nước Mỹ", "Nước Đức"] },
+            { id: 156, chapter: "CH3", difficulty: "Trung bình", q: "Luận điểm \"Coi nông nghiệp là mặt trận hàng đầu, đưa nông nghiệp một bước lên sản xuất lớn xã hội chủ nghĩa\" được đề ra tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ V (năm 1982)", distractors: ["Đại hội đại biểu toàn quốc lần thứ IV (năm 1976)", "Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)"] },
+            { id: 157, chapter: "CH3", difficulty: "Dễ", q: "Ba chương trình kinh tế lớn (Lương thực - thực phẩm, Hàng tiêu dùng và Hàng xuất khẩu) được đề ra trong văn kiện của Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", distractors: ["Đại hội đại biểu toàn quốc lần thứ V (năm 1982)", "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)"] },
+            { id: 158, chapter: "CH3", difficulty: "Trung bình", q: "Tại Đại hội VI (1986), để khắc phục tư duy nóng vội trước đó, Đảng chủ trương tập trung phát triển những lĩnh vực nào trong chặng đường đầu tiên của thời kỳ quá độ?", correct: "Nông nghiệp, công nghiệp nhẹ và tiểu thủ công nghiệp (thông qua 3 chương trình kinh tế lớn)", distractors: ["Ưu tiên phát triển công nghiệp nặng quy mô lớn", "Công nghiệp chế tạo máy bay và năng lượng hạt nhân", "Tài chính ngân hàng và bất động sản cao cấp"] },
+            { id: 159, chapter: "CH3", difficulty: "Rất dễ", q: "Đại hội nào mở đầu công cuộc Đổi mới toàn diện đất nước với tinh thần \"nhìn thẳng vào sự thật, đánh giá đúng sự thật, nói rõ sự thật\"?", correct: "Đại hội đại biểu toàn quốc lần thứ VI (tháng 12/1986)", distractors: ["Đại hội đại biểu toàn quốc lần thứ V (tháng 3/1982)", "Đại hội đại biểu toàn quốc lần thứ VII (tháng 6/1991)", "Đại hội đại biểu toàn quốc lần thứ VIII (tháng 6/1996)"] },
+            { id: 160, chapter: "CH3", difficulty: "Dễ", q: "Mục tiêu chiến lược \"Đến năm 2045 (kỷ niệm 100 năm thành lập nước), đưa Việt Nam trở thành nước phát triển, thu nhập cao\" được xác định tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ XIII (năm 2021)", distractors: ["Đại hội đại biểu toàn quốc lần thứ XI (năm 2011)", "Đại hội đại biểu toàn quốc lần thứ XII (năm 2016)", "Đại hội đại biểu toàn quốc lần thứ X (năm 2006)"] },
+            { id: 161, chapter: "CH3", difficulty: "Trung bình", q: "Trong giai đoạn trước Đổi mới (1975–1986), đặc điểm nổi bật trong đường lối đối ngoại của Việt Nam là gì?", correct: "Chủ yếu quan hệ hợp tác toàn diện với các nước XHCN, coi quan hệ với Liên Xô là \"hòn đá tảng\"", distractors: ["Đa phương hóa, đa dạng hóa quan hệ quốc tế với tất cả các nước", "Chủ động hội nhập sâu rộng vào nền kinh tế toàn cầu", "Thực hiện chính sách đối ngoại trung lập, không liên kết với bất kỳ khối nào"] },
+            { id: 162, chapter: "CH3", difficulty: "Khó", q: "Phương châm đối ngoại: \"Việt Nam muốn là bạn với tất cả các nước trong cộng đồng thế giới, phấn đấu vì hòa bình, độc lập và phát triển\" được đề ra tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)", "Đại hội đại biểu toàn quốc lần thứ XI (năm 2011)"] },
+            { id: 163, chapter: "CH3", difficulty: "Khó", q: "Bước phát triển mới của phương châm đối ngoại: \"Việt Nam sẵn sàng là bạn, là đối tác tin cậy của các nước trong cộng đồng quốc tế\" được nêu ra tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)", "Đại hội đại biểu toàn quốc lần thứ XII (năm 2016)"] },
+            { id: 164, chapter: "CH3", difficulty: "Khó", q: "Quan điểm chỉ đạo đối ngoại \"Chủ động và tích cực hội nhập kinh tế quốc tế, đồng thời mở rộng hợp tác quốc tế trên các lĩnh vực khác\" được đưa ra tại Đại hội nào?", correct: "Đại hội đại biểu toàn quốc lần thứ X (năm 2006)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)", "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)", "Đại hội đại biểu toàn quốc lần thứ XI (năm 2011)"] },
+            { id: 165, chapter: "CH3", difficulty: "Dễ", q: "\"Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên chủ nghĩa xã hội\" (Cương lĩnh năm 1991) được thông qua tại Đại hội đại biểu toàn quốc lần thứ mấy?", correct: "Đại hội đại biểu toàn quốc lần thứ VII (năm 1991)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)", "Đại hội đại biểu toàn quốc lần thứ XI (năm 2011)"] },
+            { id: 166, chapter: "CH3", difficulty: "Khó", q: "Ngày 14/7/1986, tại Hội nghị Ban Chấp hành Trung ương đặc biệt (sau khi Tổng Bí thư Lê Duẩn qua đời), đồng chí nào được bầu giữ chức Tổng Bí thư của Đảng?", correct: "Trường Chinh", distractors: ["Nguyễn Văn Linh", "Phạm Văn Đồng", "Đỗ Mười"] },
+            { id: 167, chapter: "CH3", difficulty: "Trung bình", q: "Đại hội nào của Đảng xác định rõ: Kinh tế tư nhân \"là một trong những động lực của nền kinh tế\"?", correct: "Đại hội đại biểu toàn quốc lần thứ X (năm 2006)", distractors: ["Đại hội đại biểu toàn quốc lần thứ VI (năm 1986)", "Đại hội đại biểu toàn quốc lần thứ VIII (năm 1996)", "Đại hội đại biểu toàn quốc lần thứ IX (năm 2001)"] },
+            { id: 168, chapter: "CH3", difficulty: "Dễ", q: "Nền kinh tế thị trường định hướng xã hội chủ nghĩa ở nước ta vận hành phải tuân thủ theo những quy luật kinh tế cơ bản nào của thị trường?", correct: "Quy luật giá trị, quy luật cung – cầu và quy luật cạnh tranh", distractors: ["Quy luật phân phối bình quân và quy luật tích lũy nguyên thủy", "Quy luật độc quyền nhà nước và quy luật tập trung bao cấp", "Quy luật lợi nhuận tối đa bằng mọi giá"] }
+        ];
+
+        // Ngân hàng câu hỏi hiện hành (mặc định là 168 câu, có thể thay thế bằng tệp tải lên)
+        let activeQuestionBank = [...DEFAULT_QUESTION_BANK];
+        let isCustomBankLoaded = false;
+        let customBankFileName = "";
+
+        // Thứ tự độ khó chuẩn để sắp xếp từ dễ đến khó
+        const DIFFICULTY_ORDER = {
+            "Rất dễ": 1,
+            "Dễ": 2,
+            "Trung bình": 3,
+            "Khó": 4
+        };
+
+        // Phân bổ số lượng câu cho đề 25 câu chuẩn (4 Rất dễ, 9 Dễ, 8 Trung bình, 4 Khó)
+        const TARGET_QUOTA = {
+            "Rất dễ": 4,
+            "Dễ": 9,
+            "Trung bình": 8,
+            "Khó": 4
+        };
+
+        const CHAPTER_NAMES = {
+            "CH1": "Chương I (Trước 1945)",
+            "CH2": "Chương II (1945–1975)",
+            "CH3": "Chương III (CM XHCN)",
+            "CUSTOM": "Tệp câu hỏi tải lên"
+        };
+
+        // Biến trạng thái ứng dụng
+        let currentExam = [];       // Mảng 25 câu hỏi đã bốc & xáo trộn đáp án
+        let userAnswers = {};       // { questionIndex: 'A' | 'B' | 'C' | 'D' }
+        let flaggedQuestions = {};  // { questionIndex: true }
+        let currentQIndex = 0;      // Chỉ số câu đang hiển thị (0..24)
+        let currentMode = 'timed';  // 'timed' | 'untimed'
+        let timerInterval = null;
+        let timeLeftSeconds = 25 * 60;
+        let examStartTime = null;
+        let attemptCount = 0;
+        let isSubmitted = false;
+
+        // Trạng thái cho Chế độ Luyện toàn bộ ngân hàng
+        let fullPracticeQuestions = [];
+        let fullPracticeAnswers = {}; // { questionId: 'A' | 'B' | 'C' | 'D' }
+        let filteredFullQuestions = [];
+
+        // Lưu trữ ID các câu đã làm vào localStorage để ưu tiên câu mới khi làm lại nhiều lần
+        let seenQuestionIds = new Set();
+
+        function normalizeDifficulty(rawDiff) {
+            if (!rawDiff) return "Trung bình";
+            const s = String(rawDiff).trim().toLowerCase();
+            if (s.includes("rất dễ") || s === "very easy") return "Rất dễ";
+            if (s === "dễ" || s === "easy") return "Dễ";
+            if (s.includes("rất khó") || s === "khó" || s === "hard" || s === "very hard") return "Khó";
+            return "Trung bình";
+        }
+
+        function updateBankStatusUI() {
+            const total = activeQuestionBank.length;
+            const badgeEl = document.getElementById('bank-badge-text');
+            const fullBadgeEl = document.getElementById('full-mode-badge');
+            const fullTitleEl = document.getElementById('full-practice-title');
+            const statusEl = document.getElementById('custom-bank-status');
+            const restoreBtn = document.getElementById('btn-restore-default');
+
+            if (badgeEl) {
+                badgeEl.textContent = isCustomBankLoaded
+                    ? `Ngân hàng tùy chỉnh: ${total} câu (${customBankFileName})`
+                    : `Ngân hàng đầy đủ ${total} câu hỏi chuẩn đề cương`;
+            }
+            if (fullBadgeEl) {
+                fullBadgeEl.textContent = `${total} câu`;
+            }
+            if (fullTitleEl) {
+                fullTitleEl.textContent = `Ôn Tập Toàn Bộ ${total} Câu Hỏi`;
+            }
+            if (statusEl) {
+                statusEl.innerHTML = isCustomBankLoaded
+                    ? `Đang dùng tệp <strong>${escapeHtml(customBankFileName)}</strong> (<strong>${total} câu hỏi</strong>). Đã lưu tự động trên trình duyệt.`
+                    : `Đang sử dụng <strong>${total} câu hỏi mặc định</strong> từ đề cương. Bạn có thể tải tệp câu hỏi riêng hoặc tải file Excel mẫu để chỉnh sửa.`;
+            }
+            if (restoreBtn) {
+                restoreBtn.classList.toggle('hidden', !isCustomBankLoaded);
+            }
+            updateSeenCounterUI();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function saveCustomBankToStorage() {
+            try {
+                if (isCustomBankLoaded) {
+                    localStorage.setItem('lsd_custom_bank', JSON.stringify({
+                        fileName: customBankFileName,
+                        questions: activeQuestionBank
+                    }));
+                } else {
+                    localStorage.removeItem('lsd_custom_bank');
+                }
+            } catch (e) {
+                console.warn("Không thể lưu ngân hàng tùy chỉnh vào localStorage:", e);
+            }
+        }
+
+        function loadCustomBankFromStorage() {
+            try {
+                const raw = localStorage.getItem('lsd_custom_bank');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+                        activeQuestionBank = parsed.questions;
+                        isCustomBankLoaded = true;
+                        customBankFileName = parsed.fileName || "Tệp câu hỏi";
+                    }
+                }
+            } catch (e) {
+                console.warn("Lỗi đọc ngân hàng tùy chỉnh:", e);
+            }
+        }
+
+        function triggerQuestionFileUpload() {
+            const input = document.getElementById('question-file-input');
+            if (input) {
+                input.value = "";
+                input.click();
+            }
+        }
+
+        // Chuyển đổi mảng dòng dữ liệu (từ Excel/CSV) thành danh sách câu hỏi chuẩn
+        function parseRowsToQuestions(rows) {
+            const parsed = [];
+            rows.forEach((row, idx) => {
+                // Hỗ trợ cả dạng object (có tên cột) lẫn dạng mảng 7 cột
+                let qText = "", ansRaw = "", optA = "", optB = "", optC = "", optD = "", diffRaw = "";
+
+                if (Array.isArray(row)) {
+                    [qText, ansRaw, optA, optB, optC, optD, diffRaw] = row;
+                } else if (row && typeof row === 'object') {
+                    qText = row["Câu hỏi"] ?? row["cau_hoi"] ?? row["question"] ?? "";
+                    ansRaw = row["Đáp án"] ?? row["dap_an"] ?? row["answer"] ?? "";
+                    optA = row["Câu trả lời A"] ?? row["Đáp án A"] ?? row["A"] ?? row["a"] ?? "";
+                    optB = row["Câu trả lời B"] ?? row["Đáp án B"] ?? row["B"] ?? row["b"] ?? "";
+                    optC = row["Câu trả lời C"] ?? row["Đáp án C"] ?? row["C"] ?? row["c"] ?? "";
+                    optD = row["Câu trả lời D"] ?? row["Đáp án D"] ?? row["D"] ?? row["d"] ?? "";
+                    diffRaw = row["Độ khó"] ?? row["do_kho"] ?? row["difficulty"] ?? "Trung bình";
+                }
+
+                qText = String(qText || "").trim();
+                optA = String(optA || "").trim();
+                optB = String(optB || "").trim();
+                optC = String(optC || "").trim();
+                optD = String(optD || "").trim();
+                ansRaw = String(ansRaw || "").trim();
+
+                if (!qText || !optA || !optB) return;
+
+                const optionsMap = { A: optA, B: optB, C: optC, D: optD };
+                const upperAns = ansRaw.toUpperCase();
+                let correctText = "";
+
+                if (["A", "B", "C", "D"].includes(upperAns) && optionsMap[upperAns]) {
+                    correctText = optionsMap[upperAns];
+                } else {
+                    // Nếu cột Đáp án ghi thẳng nội dung đáp án đúng
+                    const matched = [optA, optB, optC, optD].find(
+                        opt => opt && opt.toLowerCase() === ansRaw.toLowerCase()
+                    );
+                    correctText = matched || optA;
+                }
+
+                const allOpts = [optA, optB, optC, optD].filter(Boolean);
+                const distractors = allOpts.filter(o => o !== correctText);
+                while (distractors.length < 3) {
+                    distractors.push("Phương án khác");
+                }
+
+                parsed.push({
+                    id: 10000 + idx + 1,
+                    chapter: "CUSTOM",
+                    difficulty: normalizeDifficulty(diffRaw),
+                    q: qText,
+                    correct: correctText,
+                    distractors: distractors.slice(0, 3)
+                });
+            });
+            return parsed;
+        }
+
+        // Xử lý khi người dùng chọn tệp (.xlsx, .xls, .csv, .json)
+        function handleQuestionFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const fileName = file.name;
+            const ext = fileName.split('.').pop().toLowerCase();
+
+            if (ext === 'json') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        const list = Array.isArray(data) ? data : (data.questions || []);
+                        const converted = list.map((item, i) => {
+                            if (item.q && item.correct && Array.isArray(item.distractors)) {
+                                return {
+                                    id: item.id || (10000 + i + 1),
+                                    chapter: item.chapter || "CUSTOM",
+                                    difficulty: normalizeDifficulty(item.difficulty),
+                                    q: String(item.q).trim(),
+                                    correct: String(item.correct).trim(),
+                                    distractors: item.distractors.slice(0, 3).map(String)
+                                };
+                            }
+                            return null;
+                        }).filter(Boolean);
+
+                        if (converted.length === 0) {
+                            showToast("Tệp JSON không có câu hỏi hợp lệ!");
+                            return;
+                        }
+                        applyUploadedBank(converted, fileName);
+                    } catch (err) {
+                        showToast("Không thể đọc tệp JSON. Vui lòng kiểm tra định dạng!");
+                    }
+                };
+                reader.readAsText(file, 'UTF-8');
+                return;
+            }
+
+            if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+                if (typeof XLSX === 'undefined') {
+                    showToast("Thư viện đọc Excel đang tải, vui lòng thử lại sau giây lát.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                        let converted = parseRowsToQuestions(jsonRows);
+                        // Nếu dòng đầu không khớp header tiếng Việt, thử đọc theo mảng bỏ qua dòng tiêu đề
+                        if (converted.length === 0) {
+                            const arrayRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+                            converted = parseRowsToQuestions(arrayRows.slice(1));
+                        }
+
+                        if (converted.length === 0) {
+                            showToast("Không tìm thấy câu hỏi hợp lệ trong tệp đã tải lên!");
+                            return;
+                        }
+                        applyUploadedBank(converted, fileName);
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Lỗi khi đọc tệp Excel/CSV. Vui lòng kiểm tra lại cấu trúc cột!");
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                showToast("Chỉ hỗ trợ tệp .xlsx, .xls, .csv hoặc .json!");
+            }
+        }
+
+        function applyUploadedBank(questions, fileName) {
+            activeQuestionBank = questions;
+            isCustomBankLoaded = true;
+            customBankFileName = fileName;
+            seenQuestionIds.clear();
+            fullPracticeAnswers = {};
+            saveCustomBankToStorage();
+            updateBankStatusUI();
+            showToast(`Đã nạp thành công ${questions.length} câu hỏi từ "${fileName}"!`);
+        }
+
+        function restoreDefaultBank() {
+            activeQuestionBank = [...DEFAULT_QUESTION_BANK];
+            isCustomBankLoaded = false;
+            customBankFileName = "";
+            seenQuestionIds.clear();
+            fullPracticeAnswers = {};
+            saveCustomBankToStorage();
+            updateBankStatusUI();
+            showToast("Đã khôi phục 168 câu hỏi mặc định từ đề cương!");
+        }
+
+        // Tải file Excel mẫu (.xlsx) chuẩn form 7 cột
+        function downloadSampleExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast("Thư viện tạo file Excel chưa sẵn sàng, vui lòng thử lại!");
+                return;
+            }
+            const sampleRows = activeQuestionBank.slice(0, 10).map(item => {
+                const allOpts = [item.correct, ...item.distractors];
+                return {
+                    "Câu hỏi": item.q,
+                    "Đáp án": "A",
+                    "Câu trả lời A": allOpts[0] || "",
+                    "Câu trả lời B": allOpts[1] || "",
+                    "Câu trả lời C": allOpts[2] || "",
+                    "Câu trả lời D": allOpts[3] || "",
+                    "Độ khó": item.difficulty
+                };
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(sampleRows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "CauHoiMau");
+            XLSX.writeFile(workbook, "Mau-bo-cau-hoi-Lich-Su-Dang.xlsx");
+            showToast("Đã tải file Excel mẫu (Mau-bo-cau-hoi-Lich-Su-Dang.xlsx)!");
+        }
+
+        function loadSeenHistory() {
+            try {
+                const saved = localStorage.getItem('lsd_seen_q_ids');
+                if (saved) {
+                    const arr = JSON.parse(saved);
+                    if (Array.isArray(arr)) {
+                        seenQuestionIds = new Set(arr);
+                    }
+                }
+            } catch (e) {
+                console.warn("Không thể đọc lịch sử từ localStorage:", e);
+            }
+            updateSeenCounterUI();
+        }
+
+        function saveSeenHistory() {
+            try {
+                // Nếu đã làm gần hết ngân hàng, giữ lại 25 câu vừa làm để xoay vòng mượt mà
+                if (seenQuestionIds.size >= activeQuestionBank.length - 5) {
+                    const latestIds = currentExam.map(item => item.id);
+                    seenQuestionIds = new Set(latestIds);
+                }
+                localStorage.setItem('lsd_seen_q_ids', JSON.stringify(Array.from(seenQuestionIds)));
+            } catch (e) {
+                console.warn("Không thể lưu lịch sử:", e);
+            }
+            updateSeenCounterUI();
+        }
+
+        function resetSeenHistory() {
+            seenQuestionIds.clear();
+            try {
+                localStorage.removeItem('lsd_seen_q_ids');
+            } catch (e) {}
+            updateSeenCounterUI();
+            showToast("Đã đặt lại lịch sử câu hỏi đã làm!");
+        }
+
+        function updateSeenCounterUI() {
+            const el = document.getElementById('seen-counter-text');
+            if (el) {
+                el.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-crimson-700 mr-1.5"></i> Đã luyện: <strong>${seenQuestionIds.size} / ${activeQuestionBank.length}</strong> câu hỏi trong ngân hàng`;
+            }
+        }
+
+        // Thuật toán xáo trộn Fisher-Yates
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * Bốc ngẫu nhiên N câu hỏi từ một nhóm nguồn, ưu tiên các câu chưa từng làm gần đây
+         */
+        function pickSmartQuestions(pool, count) {
+            const unseen = shuffleArray(pool.filter(q => !seenQuestionIds.has(q.id)));
+            const seen = shuffleArray(pool.filter(q => seenQuestionIds.has(q.id)));
+
+            const selected = [];
+            // Ưu tiên lấy từ tập chưa làm trước
+            while (selected.length < count && unseen.length > 0) {
+                selected.push(unseen.pop());
+            }
+            // Nếu chưa đủ số lượng thì lấy bổ sung từ tập đã làm
+            while (selected.length < count && seen.length > 0) {
+                selected.push(seen.pop());
+            }
+            return selected;
+        }
+
+        /**
+         * Tạo bộ đề 25 câu chuẩn phân tầng từ Rất dễ -> Dễ -> Trung bình -> Khó
+         */
+        function generateExamQuestions() {
+            const chapterFilter = document.getElementById('chapter-filter').value;
+            let filteredBank = activeQuestionBank;
+            if (chapterFilter !== 'ALL') {
+                const byChap = activeQuestionBank.filter(q => q.chapter === chapterFilter);
+                if (byChap.length > 0) filteredBank = byChap;
+            }
+
+            let rawSelected = [];
+            const usedIds = new Set();
+
+            // 1. Bốc theo định mức từng mức độ khó
+            for (const [diff, quota] of Object.entries(TARGET_QUOTA)) {
+                const diffPool = filteredBank.filter(q => q.difficulty === diff && !usedIds.has(q.id));
+                const picked = pickSmartQuestions(diffPool, quota);
+                picked.forEach(item => {
+                    rawSelected.push(item);
+                    usedIds.add(item.id);
+                });
+            }
+
+            // 2. Nếu số câu của một mức độ nào đó ít hơn định mức (ví dụ tệp tải lên có phân bố khác),
+            // bốc bù từ các câu còn lại trong nguồn hiện hành để đủ tối đa 25 câu
+            const maxQuestions = Math.min(25, activeQuestionBank.length);
+            if (rawSelected.length < maxQuestions) {
+                const remainingNeeded = maxQuestions - rawSelected.length;
+                const fallbackPool = activeQuestionBank.filter(q => !usedIds.has(q.id));
+                const extra = pickSmartQuestions(fallbackPool, remainingNeeded);
+                extra.forEach(item => {
+                    rawSelected.push(item);
+                    usedIds.add(item.id);
+                });
+            }
+
+            // 3. Sắp xếp toàn bộ 25 câu theo thứ tự độ khó tăng dần: Rất dễ -> Dễ -> Trung bình -> Khó
+            rawSelected.sort((a, b) => {
+                const diffCompare = DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty];
+                if (diffCompare !== 0) return diffCompare;
+                return Math.random() - 0.5;
+            });
+
+            // 4. Xáo trộn thứ tự 4 đáp án A, B, C, D cho từng câu hỏi
+            const letters = ['A', 'B', 'C', 'D'];
+            return rawSelected.map((item, idx) => {
+                const allChoices = shuffleArray([
+                    { text: item.correct, isCorrect: true },
+                    ...item.distractors.map(d => ({ text: d, isCorrect: false }))
+                ]);
+
+                let correctLetter = 'A';
+                const options = {};
+                allChoices.forEach((choice, i) => {
+                    const letter = letters[i];
+                    options[letter] = choice.text;
+                    if (choice.isCorrect) {
+                        correctLetter = letter;
+                    }
+                });
+
+                // Đánh dấu đã gặp câu hỏi này
+                seenQuestionIds.add(item.id);
+
+                return {
+                    index: idx,
+                    id: item.id,
+                    chapter: item.chapter,
+                    difficulty: item.difficulty,
+                    q: item.q,
+                    options: options,
+                    correctLetter: correctLetter,
+                    correctText: item.correct
+                };
+            });
+        }
+
+        // Bắt đầu lượt thi mới
+        function startNewExam(mode) {
+            currentMode = mode;
+            attemptCount++;
+            isSubmitted = false;
+            userAnswers = {};
+            flaggedQuestions = {};
+            currentQIndex = 0;
+
+            currentExam = generateExamQuestions();
+            saveSeenHistory();
+
+            // Cập nhật giao diện chuyển màn hình
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('header-exam-controls').classList.remove('hidden');
+
+            document.getElementById('exam-attempt-badge').textContent = `Đề số #${attemptCount}`;
+            document.getElementById('exam-mode-label').textContent = mode === 'timed'
+                ? 'Chế độ: Thi thử 25 phút'
+                : 'Chế độ: Tự luyện tập (Không giới hạn giờ)';
+
+            // Cài đặt đồng hồ
+            clearInterval(timerInterval);
+            examStartTime = Date.now();
+            const timerBadge = document.getElementById('timer-badge');
+            const timerDisplay = document.getElementById('timer-display');
+            timerBadge.classList.remove('timer-urgent', 'bg-red-600/80');
+
+            if (mode === 'timed') {
+                timeLeftSeconds = 25 * 60;
+                updateTimerDisplay();
+                timerInterval = setInterval(() => {
+                    timeLeftSeconds--;
+                    updateTimerDisplay();
+                    if (timeLeftSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        showToast("Đã hết thời gian 25 phút! Hệ thống tự động nộp bài.");
+                        submitExam();
+                    }
+                }, 1000);
+            } else {
+                timerDisplay.textContent = "Không giới hạn";
+            }
+
+            renderQuestionGrid();
+            renderCurrentQuestion();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, timeLeftSeconds) / 60);
+            const secs = Math.max(0, timeLeftSeconds) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const display = document.getElementById('timer-display');
+            const badge = document.getElementById('timer-badge');
+            display.textContent = formatted;
+
+            if (timeLeftSeconds <= 180) { // Dưới 3 phút cảnh báo nhấp nháy
+                badge.classList.add('timer-urgent', 'bg-red-600/80');
+            }
+        }
+
+        function getDifficultyBadgeStyle(diff) {
+            switch (diff) {
+                case "Rất dễ":
+                    return "bg-emerald-100 text-emerald-800 border border-emerald-200";
+                case "Dễ":
+                    return "bg-sky-100 text-sky-800 border border-sky-200";
+                case "Trung bình":
+                    return "bg-amber-100 text-amber-800 border border-amber-200";
+                case "Khó":
+                    return "bg-rose-100 text-rose-800 border border-rose-200";
+                default:
+                    return "bg-slate-100 text-slate-800";
+            }
+        }
+
+        // Hiển thị câu hỏi hiện tại
+        function renderCurrentQuestion() {
+            const qObj = currentExam[currentQIndex];
+            if (!qObj) return;
+
+            document.getElementById('q-number-label').textContent = `Câu ${currentQIndex + 1} / ${currentExam.length}`;
+            
+            const diffBadge = document.getElementById('q-difficulty-badge');
+            diffBadge.textContent = qObj.difficulty;
+            diffBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${getDifficultyBadgeStyle(qObj.difficulty)}`;
+
+            document.getElementById('q-chapter-tag').textContent = CHAPTER_NAMES[qObj.chapter] || qObj.chapter;
+            document.getElementById('q-text').textContent = qObj.q;
+
+            // Render 4 phương án A, B, C, D
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const selectedLetter = userAnswers[currentQIndex];
+
+            ['A', 'B', 'C', 'D'].forEach(letter => {
+                const isSelected = selectedLetter === letter;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectOption(letter);
+                btn.className = `option-card w-full text-left p-4 rounded-xl border-2 flex items-start space-x-3.5 ${
+                    isSelected
+                        ? 'border-crimson-800 bg-crimson-50/70 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-crimson-300 hover:bg-slate-50'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-sm transition-colors ${
+                        isSelected
+                            ? 'bg-crimson-800 text-white'
+                            : 'bg-slate-100 text-slate-700'
+                    }">
+                        ${letter}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium leading-relaxed pt-0.5 ${
+                        isSelected ? 'text-crimson-950 font-semibold' : 'text-slate-800'
+                    }">
+                        ${qObj.options[letter]}
+                    </span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Cập nhật trạng thái nút Trước / Sau / Đánh dấu
+            document.getElementById('btn-prev').disabled = currentQIndex === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (currentQIndex === currentExam.length - 1) {
+                nextBtn.innerHTML = `<span>Nộp bài thi</span><i class="fa-solid fa-check"></i>`;
+                nextBtn.onclick = openSubmitModal;
+            } else {
+                nextBtn.innerHTML = `<span>Câu tiếp</span><i class="fa-solid fa-arrow-right"></i>`;
+                nextBtn.onclick = nextQuestion;
+            }
+
+            const flagBtn = document.getElementById('btn-flag');
+            const isFlagged = !!flaggedQuestions[currentQIndex];
+            if (isFlagged) {
+                flagBtn.className = "px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-amber-500 bg-amber-400 text-amber-950 transition flex items-center space-x-1.5";
+                flagBtn.innerHTML = `<i class="fa-solid fa-flag"></i><span>Đã đánh dấu</span>`;
+            } else {
+                flagBtn.className = "px-3.5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition flex items-center space-x-1.5";
+                flagBtn.innerHTML = `<i class="fa-regular fa-flag"></i><span>Đánh dấu xem lại</span>`;
+            }
+
+            renderQuestionGrid();
+        }
+
+        // Chọn đáp án
+        function selectOption(letter) {
+            if (isSubmitted) return;
+            userAnswers[currentQIndex] = letter;
+            renderCurrentQuestion();
+            updateProgress();
+        }
+
+        // Đánh dấu xem lại
+        function toggleFlagQuestion() {
+            if (flaggedQuestions[currentQIndex]) {
+                delete flaggedQuestions[currentQIndex];
+            } else {
+                flaggedQuestions[currentQIndex] = true;
+            }
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQIndex > 0) {
+                currentQIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < currentExam.length - 1) {
+                currentQIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            currentQIndex = idx;
+            renderCurrentQuestion();
+        }
+
+        // Render lưới 25 ô câu hỏi ở cột phải
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+
+            currentExam.forEach((q, idx) => {
+                const isAnswered = userAnswers[idx] !== undefined;
+                const isCurrent = idx === currentQIndex;
+                const isFlagged = !!flaggedQuestions[idx];
+
+                let btnClass = "h-10 rounded-lg font-bold text-xs flex items-center justify-center relative transition ";
+
+                if (isFlagged) {
+                    btnClass += "bg-amber-400 text-amber-950 border border-amber-500 ";
+                } else if (isAnswered) {
+                    btnClass += "bg-crimson-800 text-white shadow-sm ";
+                } else {
+                    btnClass += "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 ";
+                }
+
+                if (isCurrent) {
+                    btnClass += "ring-2 ring-offset-2 ring-gold-500 ";
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => jumpToQuestion(idx);
+                btn.className = btnClass;
+                btn.textContent = idx + 1;
+
+                // Chấm màu nhỏ dưới góc biểu thị độ khó
+                const dotColor = q.difficulty === 'Rất dễ' ? 'bg-emerald-400'
+                    : q.difficulty === 'Dễ' ? 'bg-sky-400'
+                    : q.difficulty === 'Trung bình' ? 'bg-amber-400' : 'bg-rose-400';
+
+                if (!isFlagged) {
+                    const dot = document.createElement('span');
+                    dot.className = `w-1.5 h-1.5 rounded-full ${dotColor} absolute bottom-1 right-1`;
+                    btn.appendChild(dot);
+                }
+
+                grid.appendChild(btn);
+            });
+        }
+
+        // Cập nhật thanh tiến độ
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = currentExam.length;
+            const pct = Math.round((answeredCount / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${answeredCount} / ${total} câu (${pct}%)`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('answered-count-badge').textContent = `${answeredCount}/${total}`;
+        }
+
+        // ================= XỬ LÝ MODAL XÁC NHẬN =================
+        function showCustomModal({ title, message, confirmText, onConfirm, type = 'warning' }) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.textContent = confirmText;
+
+            const iconBox = document.getElementById('modal-icon-box');
+            if (type === 'danger') {
+                iconBox.className = "w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-lg";
+                iconBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+            } else {
+                iconBox.className = "w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-lg";
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-question"></i>`;
+            }
+
+            confirmBtn.onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function openSubmitModal() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const unanswered = currentExam.length - answeredCount;
+            const msg = unanswered > 0
+                ? `Bạn mới hoàn thành ${answeredCount}/25 câu (còn ${unanswered} câu chưa chọn đáp án). Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`
+                : `Bạn đã hoàn thành toàn bộ 25/25 câu hỏi. Xác nhận nộp bài để hệ thống chấm điểm và xem chi tiết đáp án?`;
+
+            showCustomModal({
+                title: "Nộp bài thi",
+                message: msg,
+                confirmText: "Nộp bài ngay",
+                type: unanswered > 0 ? 'warning' : 'info',
+                onConfirm: submitExam
+            });
+        }
+
+        function confirmGenerateNewExam() {
+            showCustomModal({
+                title: "Tạo đề thi mới?",
+                message: "Bài làm hiện tại sẽ bị hủy và hệ thống sẽ bốc ngẫu nhiên 25 câu hỏi mới (từ dễ đến khó) từ ngân hàng đề cương. Bạn muốn tiếp tục?",
+                confirmText: "Tạo đề mới",
+                type: 'warning',
+                onConfirm: () => startNewExam(currentMode)
+            });
+        }
+
+        function confirmReturnHome() {
+            const quizVisible = !document.getElementById('quiz-screen').classList.contains('hidden');
+            if (quizVisible && !isSubmitted) {
+                showCustomModal({
+                    title: "Thoát bài thi hiện tại?",
+                    message: "Nếu quay về trang chủ bây giờ, kết quả bài đang làm sẽ không được lưu. Bạn chắc chắn muốn thoát?",
+                    confirmText: "Về trang chủ",
+                    type: 'danger',
+                    onConfirm: returnToHome
+                });
+            } else {
+                returnToHome();
+            }
+        }
+
+        function returnToHome() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('header-exam-controls').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= CHẤM ĐIỂM & HIỂN THỊ KẾT QUẢ =================
+        function submitExam() {
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            const elapsedSeconds = Math.floor((Date.now() - examStartTime) / 1000);
+            const mins = Math.floor(elapsedSeconds / 60);
+            const secs = elapsedSeconds % 60;
+            const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            let correctCount = 0;
+            const statsByDiff = {
+                "Rất dễ": { total: 0, correct: 0 },
+                "Dễ": { total: 0, correct: 0 },
+                "Trung bình": { total: 0, correct: 0 },
+                "Khó": { total: 0, correct: 0 }
+            };
+
+            currentExam.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isRight = userAns === q.correctLetter;
+                if (isRight) correctCount++;
+
+                if (statsByDiff[q.difficulty]) {
+                    statsByDiff[q.difficulty].total++;
+                    if (isRight) statsByDiff[q.difficulty].correct++;
+                }
+            });
+
+            const scoreTen = ((correctCount / currentExam.length) * 10).toFixed(1);
+
+            // Chuyển sang màn hình Kết quả
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('full-practice-screen').classList.add('hidden');
+            document.getElementById('header-exam-controls').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+        // ================= CHẾ ĐỘ LUYỆN TOÀN BỘ NGÂN HÀNG =================
+        function startFullPracticeMode() {
+            clearInterval(timerInterval);
+            fullPracticeQuestions = activeQuestionBank.map((item, idx) => {
+                const letters = ['A', 'B', 'C', 'D'];
+                const allChoices = shuffleArray([
+                    { text: item.correct, isCorrect: true },
+                    ...item.distractors.map(d => ({ text: d, isCorrect: false }))
+                ]);
+                let correctLetter = 'A';
+                const options = {};
+                allChoices.forEach((choice, i) => {
+                    const letter = letters[i];
+                    options[letter] = choice.text;
+                    if (choice.isCorrect) correctLetter = letter;
+                });
+
+                return {
+                    orderIndex: idx + 1,
+                    id: item.id,
+                    chapter: item.chapter || "CUSTOM",
+                    difficulty: item.difficulty || "Trung bình",
+                    q: item.q,
+                    options,
+                    correctLetter
+                };
+            });
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('header-exam-controls').classList.add('hidden');
+            document.getElementById('full-practice-screen').classList.remove('hidden');
+
+            document.getElementById('full-search-input').value = "";
+            document.getElementById('full-difficulty-filter').value = "ALL";
+            document.getElementById('jump-question-input').max = fullPracticeQuestions.length;
+            document.getElementById('jump-question-input').value = "";
+
+            applyFullPracticeFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function applyFullPracticeFilters() {
+            const keyword = (document.getElementById('full-search-input').value || "").trim().toLowerCase();
+            const diffFilter = document.getElementById('full-difficulty-filter').value;
+
+            filteredFullQuestions = fullPracticeQuestions.filter(item => {
+                const matchDiff = diffFilter === "ALL" || item.difficulty === diffFilter;
+                if (!matchDiff) return false;
+                if (!keyword) return true;
+
+                const inQ = item.q.toLowerCase().includes(keyword);
+                const inOpts = Object.values(item.options).some(v => v.toLowerCase().includes(keyword));
+                return inQ || inOpts;
+            });
+
+            renderFullPracticeList();
+        }
+
+        function updateFullPracticeStats() {
+            let answered = 0, right = 0, wrong = 0;
+            fullPracticeQuestions.forEach(item => {
+                const chosen = fullPracticeAnswers[item.id];
+                if (chosen) {
+                    answered++;
+                    if (chosen === item.correctLetter) right++;
+                    else wrong++;
+                }
+            });
+            const statsEl = document.getElementById('full-practice-stats');
+            if (statsEl) {
+                statsEl.textContent = `Tổng số: ${fullPracticeQuestions.length} câu • Đã trả lời: ${answered} câu • Đúng: ${right} • Sai: ${wrong}`;
+            }
+        }
+
+        function renderFullPracticeList() {
+            updateFullPracticeStats();
+            const instantCheck = document.getElementById('instant-check-toggle').checked;
+            const listEl = document.getElementById('full-practice-list');
+            listEl.innerHTML = '';
+
+            if (filteredFullQuestions.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500">
+                        <i class="fa-solid fa-filter-circle-xmark text-3xl text-slate-400 mb-2"></i>
+                        <p class="font-semibold">Không tìm thấy câu hỏi phù hợp với bộ lọc hiện tại.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredFullQuestions.forEach(item => {
+                const chosen = fullPracticeAnswers[item.id];
+                const isAnswered = !!chosen;
+                const isRight = chosen === item.correctLetter;
+
+                const card = document.createElement('div');
+                card.id = `full-q-card-${item.orderIndex}`;
+                card.className = `bg-white rounded-2xl shadow-sm border p-5 sm:p-6 transition ${
+                    instantCheck && isAnswered
+                        ? (isRight ? 'border-emerald-300' : 'border-rose-300')
+                        : 'border-slate-200'
+                }`;
+
+                let optionsHtml = '';
+                ['A', 'B', 'C', 'D'].forEach(letter => {
+                    const isSelected = chosen === letter;
+                    const isThisCorrect = letter === item.correctLetter;
+
+                    let btnStyle = "border-slate-200 bg-white hover:border-crimson-300 hover:bg-slate-50 text-slate-800";
+                    let badgeStyle = "bg-slate-100 text-slate-700";
+                    let feedbackBadge = "";
+
+                    if (instantCheck && isAnswered) {
+                        if (isThisCorrect) {
+                            btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                            badgeStyle = "bg-emerald-600 text-white";
+                            feedbackBadge = `<span class="ml-auto text-xs font-bold text-emerald-700 flex-shrink-0"><i class="fa-solid fa-check mr-1"></i>Đáp án đúng</span>`;
+                        } else if (isSelected) {
+                            btnStyle = "border-rose-500 bg-rose-50 text-rose-950 font-semibold";
+                            badgeStyle = "bg-rose-600 text-white";
+                            feedbackBadge = `<span class="ml-auto text-xs font-bold text-rose-700 flex-shrink-0"><i class="fa-solid fa-xmark mr-1"></i>Bạn chọn</span>`;
+                        }
+                    } else if (isSelected) {
+                        btnStyle = "border-crimson-800 bg-crimson-50/70 text-crimson-950 font-semibold";
+                        badgeStyle = "bg-crimson-800 text-white";
+                    }
+
+                    optionsHtml += `
+                        <button type="button" onclick="selectFullPracticeOption(${item.id}, '${letter}')" class="w-full text-left p-3.5 rounded-xl border ${btnStyle} flex items-center space-x-3 text-sm transition">
+                            <span class="w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-xs ${badgeStyle}">${letter}</span>
+                            <span class="leading-relaxed">${escapeHtml(item.options[letter])}</span>
+                            ${feedbackBadge}
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-extrabold text-crimson-800">Câu ${item.orderIndex}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${getDifficultyBadgeStyle(item.difficulty)}">${item.difficulty}</span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">• ${CHAPTER_NAMES[item.chapter] || item.chapter}</span>
+                        </div>
+                        ${instantCheck && isAnswered
+                            ? (isRight
+                                ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg">Chính xác</span>`
+                                : `<span class="text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">Chưa đúng (Đáp án: ${item.correctLetter})</span>`)
+                            : (isAnswered ? `<span class="text-xs font-bold text-crimson-800 bg-crimson-50 px-2.5 py-0.5 rounded-lg">Đã chọn ${chosen}</span>` : '')
+                        }
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-base mb-4 leading-relaxed">${escapeHtml(item.q)}</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function selectFullPracticeOption(questionId, letter) {
+            fullPracticeAnswers[questionId] = letter;
+            renderFullPracticeList();
+        }
+
+        function jumpToFullQuestion() {
+            const input = document.getElementById('jump-question-input');
+            const num = parseInt(input.value, 10);
+            if (!num || num < 1 || num > fullPracticeQuestions.length) {
+                showToast(`Vui lòng nhập số câu từ 1 đến ${fullPracticeQuestions.length}!`);
+                return;
+            }
+            // Nếu đang lọc độ khó/từ khóa mà câu đó bị ẩn, reset bộ lọc để hiển thị đủ
+            const targetCard = document.getElementById(`full-q-card-${num}`);
+            if (!targetCard) {
+                document.getElementById('full-search-input').value = "";
+                document.getElementById('full-difficulty-filter').value = "ALL";
+                applyFullPracticeFilters();
+            }
+            setTimeout(() => {
+                const el = document.getElementById(`full-q-card-${num}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('ring-2', 'ring-gold-500');
+                    setTimeout(() => el.classList.remove('ring-2', 'ring-gold-500'), 1500);
+                }
+            }, 60);
+        }
+
+        function openFullSubmitModal() {
+            const answered = Object.keys(fullPracticeAnswers).length;
+            const total = fullPracticeQuestions.length;
+            showCustomModal({
+                title: "Nộp bài luyện tập tổng kết?",
+                message: `Bạn đã trả lời ${answered}/${total} câu hỏi. Xác nhận nộp bài để xem điểm hệ 10 và danh sách câu đúng/sai toàn bộ?`,
+                confirmText: "Xem tổng kết",
+                type: "info",
+                onConfirm: submitFullPractice
+            });
+        }
+
+        function submitFullPractice() {
+            isSubmitted = true;
+            currentExam = fullPracticeQuestions.map((item, idx) => ({
+                index: idx,
+                id: item.id,
+                chapter: item.chapter,
+                difficulty: item.difficulty,
+                q: item.q,
+                options: item.options,
+                correctLetter: item.correctLetter
+            }));
+            userAnswers = {};
+            currentExam.forEach((item, idx) => {
+                if (fullPracticeAnswers[item.id]) {
+                    userAnswers[idx] = fullPracticeAnswers[item.id];
+                }
+            });
+            examStartTime = Date.now();
+            attemptCount++;
+            submitExam();
+        }
+
+        function returnToHome() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('full-practice-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('header-exam-controls').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Lọc danh sách xem lại đáp án (all | wrong | correct)
+        function filterReview(filterType) {
+            // Cập nhật trạng thái nút lọc
+            document.querySelectorAll('.review-filter-btn').forEach(btn => {
+                btn.className = "review-filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            });
+            const activeBtn = document.getElementById(`filter-btn-${filterType}`);
+            if (activeBtn) {
+                activeBtn.className = "review-filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-crimson-800 text-white transition";
+            }
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            let shownCount = 0;
+
+            currentExam.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correctLetter;
+
+                if (filterType === 'wrong' && isCorrect) return;
+                if (filterType === 'correct' && !isCorrect) return;
+
+                shownCount++;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl shadow-sm border-2 p-5 sm:p-6 ${
+                    isCorrect ? 'border-emerald-200' : 'border-rose-200'
+                }`;
+
+                let optionsHtml = '';
+                ['A', 'B', 'C', 'D'].forEach(letter => {
+                    const isThisCorrect = letter === q.correctLetter;
+                    const isThisUserChoice = letter === userAns;
+
+                    let rowStyle = "border-slate-200 bg-slate-50/50 text-slate-700";
+                    let badgeStyle = "bg-slate-200 text-slate-700";
+                    let tagHtml = "";
+
+                    if (isThisCorrect) {
+                        rowStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                        badgeStyle = "bg-emerald-600 text-white";
+                        tagHtml = `<span class="ml-auto text-xs font-bold text-emerald-700 flex items-center flex-shrink-0"><i class="fa-solid fa-circle-check mr-1"></i> Đáp án đúng</span>`;
+                    } else if (isThisUserChoice && !isThisCorrect) {
+                        rowStyle = "border-rose-500 bg-rose-50 text-rose-950 font-semibold";
+                        badgeStyle = "bg-rose-600 text-white";
+                        tagHtml = `<span class="ml-auto text-xs font-bold text-rose-700 flex items-center flex-shrink-0"><i class="fa-solid fa-circle-xmark mr-1"></i> Bạn chọn sai</span>`;
+                    }
+
+                    optionsHtml += `
+                        <div class="p-3.5 rounded-xl border ${rowStyle} flex items-start space-x-3 text-sm">
+                            <span class="w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-xs ${badgeStyle}">
+                                ${letter}
+                            </span>
+                            <span class="pt-0.5 leading-relaxed">${q.options[letter]}</span>
+                            ${tagHtml}
+                        </div>
+                    `;
+                });
+
+                const statusBadge = isCorrect
+                    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check mr-1"></i> Đúng</span>`
+                    : userAns
+                        ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800"><i class="fa-solid fa-xmark mr-1"></i> Sai (Chọn ${userAns})</span>`
+                        : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700"><i class="fa-solid fa-minus mr-1"></i> Bỏ trống</span>`;
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-extrabold text-slate-900">Câu ${idx + 1}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${getDifficultyBadgeStyle(q.difficulty)}">${q.difficulty}</span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">• ${CHAPTER_NAMES[q.chapter]}</span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-base mb-4 leading-relaxed">${q.q}</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                `;
+
+                reviewList.appendChild(card);
+            });
+
+            if (shownCount === 0) {
+                reviewList.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500">
+                        <i class="fa-solid fa-face-smile-beam text-3xl text-emerald-500 mb-2"></i>
+                        <p class="font-semibold">Không có câu hỏi nào trong mục lọc này!</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Hiển thị Toast thông báo
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // Hỗ trợ phím tắt mũi tên Trái / Phải và phím A, B, C, D khi làm bài
+        document.addEventListener('keydown', (e) => {
+            const quizVisible = !document.getElementById('quiz-screen').classList.contains('hidden');
+            const modalVisible = !document.getElementById('custom-modal').classList.contains('hidden');
+            if (!quizVisible || isSubmitted || modalVisible) return;
+
+            if (e.key === 'ArrowLeft') prevQuestion();
+            else if (e.key === 'ArrowRight') nextQuestion();
+            else if (['a', 'A', '1'].includes(e.key)) selectOption('A');
+            else if (['b', 'B', '2'].includes(e.key)) selectOption('B');
+            else if (['c', 'C', '3'].includes(e.key)) selectOption('C');
+            else if (['d', 'D', '4'].includes(e.key)) selectOption('D');
+        });
+
+        // Khởi tạo khi trang tải xong
+        window.onload = function () {
+            loadCustomBankFromStorage();
+            loadSeenHistory();
+            updateBankStatusUI();
+        };
+    </script>
+</body>
+</html>
